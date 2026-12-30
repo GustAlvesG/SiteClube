@@ -1,21 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
 import { Footer } from "@/components/Footer";
+import { PreviewBar } from "@/components/PreviewBar";
 import { SiteChrome } from "@/components/Shell";
 import { api, orEmpty } from "@/lib/api";
+import { fontVars } from "@/lib/fonts";
 import { FOUNDED } from "@/lib/hero";
 import { navGroups } from "@/lib/navigation";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-/**
- * Fontes auto-hospedadas (pacotes @fontsource-variable, versões fixas no package.json), servidas pelo
- * próprio site. Não usamos next/font/google: ele baixa do Google a cada build e, quando a resposta falha,
- * o build quebra ("An error occurred in next/font"). Subconjunto latin: cobre os acentos do português.
- */
-const display = localFont({ src: "../../../node_modules/@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2", weight: "200 900", variable: "--font-display", display: "swap" });
-const sans = localFont({ src: "../../../node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2", weight: "300 900", variable: "--font-sans", display: "swap" });
-const mono = localFont({ src: "../../../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2", weight: "100 800", variable: "--font-mono", display: "swap" });
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: "Clube dos Funcionários", template: "%s · Clube dos Funcionários" },
@@ -37,7 +30,7 @@ export const viewport: Viewport = {
 const themeScript = `try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [settings, pages] = await Promise.all([api.settings(), orEmpty(api.pages(), [], "páginas do menu")]);
+  const [settings, pages, previewing] = await Promise.all([api.settings(), orEmpty(api.pages(), [], "páginas do menu"), api.previewing()]);
   const groups = navGroups(pages);
   const [main] = settings.units;
   // Dados estruturados para buscadores. "<" escapado: texto do painel não fecha o <script>.
@@ -47,7 +40,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     address: main && { "@type": "PostalAddress", streetAddress: main.address, postalCode: main.cep, addressLocality: "Volta Redonda", addressRegion: "RJ", addressCountry: "BR" },
   }).replace(/</g, "\\u003c");
   return (
-    <html lang="pt-BR" data-scroll-behavior="smooth" className={`${display.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="pt-BR" data-scroll-behavior="smooth" className={fontVars} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
@@ -55,6 +48,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-grena focus:px-5 focus:py-3 focus:font-bold focus:text-white">
           Pular para o conteúdo
         </a>
+        {previewing && <PreviewBar />}
         <SiteChrome links={settings.external} groups={groups} />
         <main id="conteudo" className="min-h-[60vh]">{children}</main>
         <Footer settings={settings} groups={groups} />

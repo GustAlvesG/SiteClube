@@ -1,7 +1,113 @@
-/* Ajustes do painel. No celular, botões com altura mínima de toque de 44px (os do Payload têm 24 a 32px). */
+/*
+ * Aparência do painel: identidade do Clube sobre o tema do Payload (docs/painel.md).
+ * Só variáveis e classes públicas do Payload; ao atualizá-lo, confira login, tela inicial, lista e edição nos dois temas.
+ * Os valores repetem os tokens de src/app/(site)/globals.css, em hexadecimal porque é o formato que o Payload usa.
+ */
+:root {
+  --font-body: var(--font-sans), system-ui, sans-serif;
+  --font-serif: var(--font-body); /* texto do editor */
+  --style-radius-s: 8px; --style-radius-m: 10px; --style-radius-l: 16px;
+
+  /* Cinzas do Payload trocados pelos neutros quentes. O tema escuro usa a mesma escala ao contrário. */
+  --color-base-50: #f5f3f3; --color-base-100: #eeeaea; --color-base-150: #e3ddde; --color-base-200: #d0c7c9; --color-base-250: #bfb3b6;
+  --color-base-300: #afa1a5; --color-base-350: #9f9095; --color-base-400: #95868a; --color-base-450: #8c7c80; --color-base-500: #7a696d;
+  --color-base-550: #6b5a5e; --color-base-600: #5a4a4e; --color-base-650: #50413f; --color-base-700: #47373c; --color-base-750: #33272b;
+  --color-base-800: #271d20; --color-base-850: #1c1417; --color-base-900: #120c0e; --color-base-950: #0b0708;
+
+  /* "Publicado" e avisos de sucesso em verde, como no site (o padrão é azul). */
+  --color-success-50: #eef9f3; --color-success-100: #ddf3e6; --color-success-150: #c2e8d2; --color-success-200: #a3dcbb; --color-success-250: #83cfa4;
+  --color-success-300: #62c08c; --color-success-350: #45b076; --color-success-400: #2e9f64; --color-success-450: #1f8d55; --color-success-500: #147a45;
+  --color-success-550: #126e3e; --color-success-600: #106338; --color-success-650: #0f5832; --color-success-700: #0e4d2c; --color-success-750: #0e4327;
+  --color-success-800: #0e3923; --color-success-850: #10301f; --color-success-900: #0f2419; --color-success-950: #0c1a12;
+
+  --grena: #8a1538; --grena-hover: #6f0f2c; --grena-ink: #8a1538; --grena-tint: #f6e3e9; --carmim: #a00001;
+  --accessibility-outline: 3px solid var(--grena-ink);
+  --cf-ease: 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+html[data-theme="dark"] { --grena: #b0284f; --grena-hover: #c43a62; --grena-ink: #f28ca8; --grena-tint: #3b1522; }
+
+::selection { background: var(--grena-tint); color: var(--theme-text); }
+h1, h2, h3 { font-family: var(--font-display), system-ui, sans-serif; letter-spacing: -0.02em; }
+
+/* Botões: pílula; grená é a ação principal. */
+.btn:not(.btn--style-none):not(.btn--style-icon-label) { border-radius: 999px; font-weight: 700; }
+.btn--style-primary:not(.btn--disabled), .btn--withPopup:has(.btn--style-primary:not(.btn--disabled)) .popup-button {
+  --color: #fff; --bg-color: var(--grena); --hover-bg: var(--grena-hover); --hover-color: #fff;
+}
+.btn--withPopup .btn.btn { border-start-end-radius: 0; border-end-end-radius: 0; }
+.btn--withPopup .popup-button.popup-button { border-radius: 0 999px 999px 0; }
+
+/* Menu lateral */
+.nav__link { border-radius: 8px; }
+.nav__link:hover { color: var(--grena-ink); }
+
+/* Pré-visualização: o olho sozinho não diz o que faz. */
+.live-preview-toggler.live-preview-toggler { display: inline-flex; align-items: center; gap: 6px; width: auto; padding-inline: 12px; border-radius: 999px; border-color: var(--theme-elevation-200); color: var(--theme-text); font: 700 1rem var(--font-body); }
+.live-preview-toggler.live-preview-toggler .icon { position: static; transform: none; }
+.live-preview-toggler::after { content: "Pré-visualizar"; }
+.live-preview-toggler--active::after { content: "Fechar prévia"; }
+.cf-scheduled { color: var(--theme-elevation-600); font-size: 1rem; }
+
+/* Marca */
+.cf-shield { width: 34px; height: 38px; color: var(--carmim); flex-shrink: 0; }
+.cf-shield--small { width: 100%; height: 100%; }
+.cf-logo { display: flex; align-items: center; gap: 14px; text-align: start; }
+.cf-logo .cf-shield { width: 52px; height: 58px; }
+.cf-logo strong { display: block; font: 700 1.55rem/1.2 var(--font-display); letter-spacing: -0.02em; }
+.cf-logo small { display: block; margin-top: 4px; font-size: 1.1rem; color: var(--theme-elevation-600); }
+
+/* Tela inicial */
+.cf-inicio { max-width: 1280px; padding-block: 24px 48px; font-size: 1.15rem; line-height: 1.4; }
+.cf-inicio ul { list-style: none; margin: 0; padding: 0; }
+.cf-inicio a { color: inherit; text-decoration: none; }
+.cf-inicio :focus-visible { outline: var(--accessibility-outline); outline-offset: 2px; }
+.cf-hello { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; margin-bottom: 16px; }
+.cf-hello h1 { margin: 0; font-size: 1.9rem; line-height: 1.2; }
+.cf-hello a, .cf-block header a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 700; color: var(--grena-ink); }
+.cf-hello a:hover, .cf-block header a:hover { text-decoration: underline; }
+.cf-icon { width: 24px; height: 24px; }
+.cf-icon--small { width: 16px; height: 16px; }
+
+.cf-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.cf-actions a { display: flex; flex-direction: column; gap: 12px; height: 100%; padding: 16px; border: 1px solid var(--theme-elevation-150); border-radius: 18px; background: var(--theme-input-bg); font-weight: 700; transition: transform var(--cf-ease); }
+.cf-actions a:active { transform: scale(0.98); }
+.cf-actions a:hover, .cf-block li a:hover { background: var(--theme-elevation-50); }
+html[data-theme="dark"] .cf-actions a:hover, html[data-theme="dark"] .cf-block li a:hover { background: var(--theme-elevation-100); }
+.cf-badge { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; }
+.cf-badge--info { background: #d2f1ee; color: #0c6660; }
+.cf-badge--freela { background: #ffe4d3; color: #9a4312; }
+.cf-badge--externos { background: #e8e0ff; color: #5a2db0; }
+.cf-badge--cartao { background: #dde3f0; color: #34426a; }
+.cf-badge--inicio { background: #f6e3e9; color: #8a1538; }
+.cf-badge--portaria { background: #d6ecff; color: #0b5a8a; }
+
+.cf-blocks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); align-items: start; gap: 16px; margin-top: 24px; }
+.cf-block { padding: 12px 8px; border: 1px solid var(--theme-elevation-150); border-radius: 18px; background: var(--theme-input-bg); min-width: 0; }
+.cf-block header { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding-inline: 8px; }
+.cf-block h2 { margin: 0; font-size: 1.2rem; line-height: 1.3; }
+.cf-count { margin-inline-start: 8px; padding: 2px 9px; border-radius: 999px; background: var(--grena); color: #fff; font: 700 1rem var(--font-body); letter-spacing: 0; }
+.cf-block p { margin: 0; padding: 8px 8px 12px; color: var(--theme-elevation-600); }
+.cf-block li a { display: block; min-height: 44px; padding: 8px; border-radius: 10px; }
+.cf-block li strong { display: block; overflow-wrap: anywhere; }
+.cf-block li small { display: block; font-size: 1rem; color: var(--theme-elevation-600); }
+
+/* No celular, alvos de toque com altura mínima de 44px (os do Payload têm 24 a 32px). */
 @media (max-width: 1024px) {
   .btn:not(.btn--style-none):not(.btn--style-icon-label),
+  .live-preview-toggler.live-preview-toggler,
   .array-field__add-row,
   .popup-button,
   .pill-button { min-height: 44px; }
+  .btn:not(.btn--style-none):not(.btn--style-icon-label) { display: inline-flex; align-items: center; justify-content: center; }
+  :root { --doc-controls-height: 60px; }
 }
+/* No celular os botões do item ficam em duas linhas, todos à vista (o padrão esconde Publicar numa rolagem lateral). */
+@media (max-width: 600px) {
+  :root:has(.live-preview-toggler), :root:has(.cf-ver) { --doc-controls-height: 116px; }
+  .doc-controls__controls.doc-controls__controls { flex-wrap: wrap; gap: 8px; overflow: visible; }
+  .doc-controls__controls.doc-controls__controls::after { display: none; }
+  .doc-controls__controls .btn { padding-inline: 12px; }
+  .live-preview-toolbar { display: none; }
+}
+@media (max-width: 480px) { .cf-actions { grid-template-columns: 1fr 1fr; } }
+@media (prefers-reduced-motion: reduce) { .cf-actions a { transition: none; } }

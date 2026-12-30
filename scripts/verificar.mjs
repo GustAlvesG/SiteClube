@@ -61,6 +61,27 @@ if (login.s === 200) {
     const news = await create("news", { title: "Verificação Automática", excerpt: "Resumo", body, category, cover: media.id, _status: "draft" }, "?draft=true");
     await get("/noticias");
     check("rascunho fora do site e da API", (await get(`/noticias/${news.slug}`)).s === 404 && !(await has("/api/news?limit=100", news.slug)));
+    /* Pré-visualização: precisa do modo ligado e da sessão do painel, os dois. */
+    const token = Authorization.slice(4);
+    check("prévia recusa visitante", (await get(`/previa?colecao=news&id=${news.id}`)).s === 401 && (await get("/previa")).s === 401);
+    const on = await get(`/previa?colecao=news&id=${news.id}`, { headers: { Cookie: `payload-token=${token}` } });
+    const mode = on.h.getSetCookie().map((c) => c.split(";")[0]).find((c) => c.startsWith("__prerender_bypass=")) ?? "";
+    const P = { headers: { Cookie: `payload-token=${token}; ${mode}` } };
+    const seen = await get(`/noticias/${news.slug}`, P);
+    check("prévia mostra o rascunho a quem entrou", on.s === 307 && on.l === `/noticias/${news.slug}` && !!mode && seen.s === 200 && seen.t.includes("Verificação Automática"), `${on.s} ${on.l} ${seen.s}`);
+    check("modo ligado sem sessão não mostra rascunho", (await get(`/noticias/${news.slug}`, { headers: { Cookie: mode } })).s === 404);
+    check("prévia não entra no cache dos visitantes", (await get(`/noticias/${news.slug}`)).s === 404 && !(await has("/noticias", "Verificação Automática")));
+    const partial = [["news", { title: "Só o título" }], ["events", { title: "Só o nome" }], ["galleries", { title: "Só o título" }], ["sports", { name: "Só o nome" }], ["pages", { title: "Só o título" }], ["highlights", { title: "Só o título" }]];
+    for (const [c, data] of partial) {
+      const d = await create(c, { ...data, _status: "draft" }, "?draft=true");
+      const to = await get(`/previa?colecao=${c}&id=${d.id}`, P);
+      const r = to.l ? await get(to.l, P) : to;
+      check(`prévia de ${c} incompleto`, r.s === 200 && r.t.includes(data.title ?? data.name), `${to.s} ${to.l} ${r.s}`);
+    }
+    for (const x of ["https://example.com", "//example.com", "/\\example.com"]) check(`sair da prévia não leva para fora (${x})`, (await get(`/previa/sair?para=${encodeURIComponent(x)}`)).l === "/");
+    const start = await get("/admin", P);
+    check("tela inicial do painel", start.s === 200 && start.t.includes("Nova notícia") && start.t.includes("Só o título"));
+
     await patch("news", news.id, { _status: "published" });
     check("publicada aparece na hora (lista e home)", (await has("/noticias", "Verificação Automática")) && (await has("/", "Verificação Automática")));
     const page = await get(`/noticias/${news.slug}`);

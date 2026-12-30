@@ -1,12 +1,12 @@
 import type { GlobalConfig } from "payload";
-import { linkFields, loggedIn, refreshGlobal, validHref } from "./shared";
+import { linkFields, loggedIn, refreshGlobal, seeOnSiteGlobal, validHref } from "./shared";
 
 const access = { read: () => true, update: loggedIn };
 
 export const HomeHero: GlobalConfig = {
   slug: "home-hero",
   label: "Topo da home",
-  admin: { group: "Conteúdo do site", description: "Escreva {anos} em qualquer texto para mostrar a idade do Clube." },
+  admin: { group: "Conteúdo do site", components: seeOnSiteGlobal, description: "Escreva {anos} em qualquer texto para mostrar a idade do Clube." },
   access, hooks: refreshGlobal,
   fields: [
     { name: "eyebrow", label: "Linha acima do título", type: "text", required: true },
@@ -24,7 +24,7 @@ export const HomeHero: GlobalConfig = {
 export const SiteSettings: GlobalConfig = {
   slug: "site-settings",
   label: "Rodapé, horários e contatos",
-  admin: { group: "Conteúdo do site" },
+  admin: { group: "Conteúdo do site", components: seeOnSiteGlobal },
   access, hooks: refreshGlobal,
   fields: [
     { name: "hours", label: "Horários", labels: { singular: "Horário", plural: "Horários" }, type: "array", required: true, fields: [

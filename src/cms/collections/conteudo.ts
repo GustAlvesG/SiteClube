@@ -1,7 +1,7 @@
 import type { CollectionConfig, Validate } from "payload";
 import { AGES } from "@/lib/api/schemas";
 import { AREAS, type Area } from "@/lib/areas";
-import { draftAccess, drafts, linkFields, openAccess, refreshHooks, searchField, slugField } from "../shared";
+import { draftAccess, drafts, linkFields, openAccess, refreshHooks, searchField, seeOnSite, slugField } from "../shared";
 
 const group = "Conteúdo do site";
 const dateTime = { pickerAppearance: "dayAndTime" as const, displayFormat: "dd/MM/yyyy HH:mm", timeFormat: "HH:mm" };
@@ -21,7 +21,7 @@ const ICONS = { trophy: "Troféu", bolt: "Raio", star: "Estrela", sun: "Sol", us
 export const News: CollectionConfig = {
   slug: "news",
   labels: { singular: "Notícia", plural: "Notícias" },
-  admin: { group, useAsTitle: "title", defaultColumns: ["title", "category", "publishedAt", "_status"] },
+  admin: { group, components: seeOnSite, useAsTitle: "title", defaultColumns: ["title", "category", "publishedAt", "_status"] },
   defaultSort: "-publishedAt",
   versions: drafts, access: draftAccess, hooks: refreshHooks,
   fields: [
@@ -47,7 +47,7 @@ export const NewsCategories: CollectionConfig = {
 export const Events: CollectionConfig = {
   slug: "events",
   labels: { singular: "Evento", plural: "Agenda (eventos)" },
-  admin: { group, useAsTitle: "title", defaultColumns: ["title", "startsAt", "place", "_status"] },
+  admin: { group, components: seeOnSite, useAsTitle: "title", defaultColumns: ["title", "startsAt", "place", "_status"] },
   defaultSort: "-startsAt",
   versions: drafts, access: draftAccess, hooks: refreshHooks,
   fields: [
@@ -68,7 +68,7 @@ export const Events: CollectionConfig = {
 export const Galleries: CollectionConfig = {
   slug: "galleries",
   labels: { singular: "Galeria", plural: "Fotos (galerias)" },
-  admin: { group, useAsTitle: "title", defaultColumns: ["title", "date", "event", "_status"] },
+  admin: { group, components: seeOnSite, useAsTitle: "title", defaultColumns: ["title", "date", "event", "_status"] },
   defaultSort: "-date",
   versions: drafts, access: draftAccess, hooks: refreshHooks,
   fields: [
@@ -85,7 +85,7 @@ export const Galleries: CollectionConfig = {
 export const Sports: CollectionConfig = {
   slug: "sports",
   labels: { singular: "Modalidade", plural: "Esportes (modalidades)" },
-  admin: { group, useAsTitle: "name", defaultColumns: ["name", "ages", "_status"] },
+  admin: { group, components: seeOnSite, useAsTitle: "name", defaultColumns: ["name", "ages", "_status"] },
   defaultSort: "name",
   versions: drafts, access: draftAccess, hooks: refreshHooks,
   fields: [
@@ -118,7 +118,7 @@ export const Sports: CollectionConfig = {
 export const Highlights: CollectionConfig = {
   slug: "highlights",
   labels: { singular: "Destaque", plural: "Destaques da home" },
-  admin: { group, useAsTitle: "title", defaultColumns: ["title", "startsAt", "endsAt", "_status"], description: "Carrossel do início. Arraste para mudar a ordem." },
+  admin: { group, components: seeOnSite, useAsTitle: "title", defaultColumns: ["title", "startsAt", "endsAt", "_status"], description: "Carrossel do início. Arraste para mudar a ordem." },
   orderable: true, versions: drafts, access: draftAccess, hooks: refreshHooks,
   fields: [
     { name: "kicker", label: "Chamada curta", type: "text", admin: { placeholder: "Ingressos à venda" } },
@@ -136,7 +136,7 @@ export const Highlights: CollectionConfig = {
 export const Pages: CollectionConfig = {
   slug: "pages",
   labels: { singular: "Página", plural: "Páginas" },
-  admin: { group, useAsTitle: "title", defaultColumns: ["title", "section", "_status"], description: "Página publicada entra sozinha no menu do site. Arraste para mudar a ordem." },
+  admin: { group, components: seeOnSite, useAsTitle: "title", defaultColumns: ["title", "section", "_status"], description: "Página publicada entra sozinha no menu do site. Arraste para mudar a ordem." },
   orderable: true, versions: drafts, access: draftAccess, hooks: refreshHooks,
   fields: [
     { name: "title", label: "Título", type: "text", required: true },
@@ -150,7 +150,7 @@ export const Pages: CollectionConfig = {
 export const Faq: CollectionConfig = {
   slug: "faq",
   labels: { singular: "Dúvida", plural: "Dúvidas frequentes" },
-  admin: { group, useAsTitle: "question", description: "Arraste para mudar a ordem." },
+  admin: { group, components: seeOnSite, useAsTitle: "question", description: "Arraste para mudar a ordem." },
   orderable: true, access: openAccess, hooks: refreshHooks,
   fields: [
     { name: "question", label: "Pergunta", type: "text", required: true },

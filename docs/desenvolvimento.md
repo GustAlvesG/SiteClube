@@ -42,9 +42,13 @@ banco por dados de exemplo, para mexer só em layout.
 | `src/components/Shell.tsx` | `SiteChrome` (cabeçalho, barra inferior, menu), `Logo`, `ThemeToggle`. |
 | `src/components/Footer.tsx` | Rodapé com horários, contato e as duas unidades. |
 | `src/lib/api/` | **Único acesso a dados das páginas** (só servidor). `index.ts` (objeto `api`), `schemas.ts` (formatos em Zod), `types.ts` (derivados), `mock.ts` + `fixtures/` (`DATA_MODE=mock`). |
-| `src/lib/cms/index.ts` | Leitura do banco no formato de `schemas.ts`, como visitante (rascunho nunca sai) e com cache. |
+| `src/lib/cms/index.ts` | Leitura do banco no formato de `schemas.ts`, como visitante e com cache. `preview.ts`: pré-visualização de rascunhos, só com sessão do painel. |
 | `src/payload.config.ts`, `src/cms/`, `src/migrations/` | Painel: coleções, topo da home e rodapé, carga inicial, migrações. Ver [painel.md](painel.md). |
 | `src/app/(site)/`, `src/app/(payload)/` | Dois layouts raiz: o do site e o do painel. Os parênteses não entram na URL. |
+| `src/cms/admin/` | Marca, tela inicial e botão "Ver no site" do painel. |
+| `src/app/previa/`, `src/components/PreviewBar.tsx` | Liga e desliga a pré-visualização; faixa de aviso e atualização a cada gravação. |
+| `src/lib/publicPath.ts` | Endereço no site de cada item do painel. |
+| `src/lib/fonts.ts` | Fontes, usadas pelo site e pelo painel. |
 | `src/lib/contact.ts` + `src/app/(site)/contato/actions.ts` | Formulários de contato e ouvidoria. |
 | `src/lib/documents.ts` | Tipos, busca e agrupamento dos PDFs. |
 | `deploy/` | Instalação, publicação e backup na VPS. |
@@ -62,7 +66,7 @@ banco por dados de exemplo, para mexer só em layout.
   `dark:` em componente. O teste `identidade visual` falha se aparecer. O tema escuro é a classe `dark` no `<html>`.
 - **Cor de módulo** só por `style={areaVars("reservas")}` + classes `bg-area`/`text-area-ink`. Nunca monte classe
   com variável. Mapa seção → chave em `SECTION_AREA`.
-- **Carmim só no logo** (`Logo` em `Shell.tsx`).
+- **Carmim só no logo** (`src/components/Shield.tsx`).
 - **Dados só por `api`.** Componente não faz `fetch` nem chama o Payload. `src/lib/api` e `src/lib/cms` têm `import "server-only"`.
 - **Campo novo:** coleção, leitura (`src/lib/cms`), esquema, fixtures e documentação juntos; depois `cms:gerar` e `cms:migracao`.
 - **HTML do cadastro** só entra na página por `RichText` (limpo no servidor). Nunca use `dangerouslySetInnerHTML` com dado do painel.
@@ -85,7 +89,7 @@ VPS; importar notícias, eventos e galerias do site antigo; política de privaci
 - **Build que falhava "às vezes" (resolvido em 13/11/2026):** a causa era o `next/font/google`, que baixava as
   fontes do Google a cada build. Quando a resposta falhava, o build quebrava ("An error occurred in `next/font`") e
   podia deixar o `.next` pela metade (HTML pedindo CSS inexistente → 400 nos arquivos estáticos). As fontes agora
-  vêm dos pacotes `@fontsource-variable/*` via `next/font/local` (ver `layout.tsx`): o build não depende de rede.
+  vêm dos pacotes `@fontsource-variable/*` via `next/font/local` (ver `src/lib/fonts.ts`): o build não depende de rede.
   Se o `.next` ficar inconsistente, apague-o e rode `npm run build`.
 - **`npm run dev` sem CSS/JS (404 em `layout.css`, `main-app.js`):** alguém rodou `next build` com o dev aberto e
   os dois sobrescreveram a pasta `.next`. Reinicie o `npm run dev`. Para verificar build com o dev aberto, use

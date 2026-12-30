@@ -49,4 +49,4 @@ para o lado do gesto. Se o aparelho estiver com "reduzir movimento" ligado, o si
 
 ## Quem atualiza o conteúdo
 
-A equipe do Clube, no painel `/admin`. O passo a passo está em [painel.md](painel.md). A mudança aparece no site assim que é publicada.
+A equipe do Clube, no painel `/admin`. O passo a passo está em [painel.md](painel.md). Dá para pré-visualizar antes; a mudança aparece no site assim que é publicada.

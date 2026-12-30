@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { areaVars } from "@/lib/areas";
 import { PRIMARY, type NavGroup } from "@/lib/navigation";
 import { Icon, IconSwap } from "./Icon";
+import { Shield } from "./Shield";
 
 const isActive = (path: string, href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 
@@ -13,10 +14,7 @@ const isActive = (path: string, href: string) => (href === "/" ? path === "/" : 
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <Link href="/" className="flex min-h-11 items-center gap-2.5" aria-label="Clube dos Funcionários, página inicial">
-      <svg viewBox="0 0 40 44" className="h-9 w-8 shrink-0 text-carmim" aria-hidden="true">
-        <path d="M20 1 38 7v15c0 11-7.6 18.6-18 21C9.6 40.6 2 33 2 22V7l18-6Z" fill="currentColor" />
-        <text x="20" y="28" textAnchor="middle" fontFamily="var(--font-display)" fontWeight="700" fontSize="14" fill="white">CF</text>
-      </svg>
+      <Shield className="h-9 w-8 shrink-0 text-carmim" />
       {!compact && (
         <span className="leading-tight">
           <span className="block font-display text-[15px] font-bold tracking-tight">Clube dos Funcionários</span>

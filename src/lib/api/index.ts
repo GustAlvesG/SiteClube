@@ -25,6 +25,8 @@ const toGallerySummary = ({ photos: _p, news: _n, ...g }: Gallery): GallerySumma
 const validSlug = (s: string) => /^[a-z0-9-]{1,120}$/.test(s);
 
 export const api = {
+  /** Alguém do painel está vendo rascunhos (src/lib/cms/preview.ts)? */
+  previewing: async (): Promise<boolean> => !isMock() && !!(await (await cms()).previewUser()),
   hero: async (): Promise<Hero> => (isMock() ? mock.hero : (await cms()).hero()),
   highlights: async (): Promise<Highlight[]> => (isMock() ? mock.highlights : (await cms()).highlights()),
   settings: async (): Promise<Settings> => (isMock() ? mock.settings : (await cms()).settings()),

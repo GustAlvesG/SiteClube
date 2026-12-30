@@ -14,3 +14,4 @@ Rotas `/noticias` e `/noticias/[slug]`. Cor de módulo `info` (também no selo d
 - **Redirect:** `/site/noticias/:id/:slug` → `/noticias/:slug`.
 - **Agendamento:** com data de publicação futura, a notícia só aparece a partir dela (até 5 min de atraso, pelo cache).
 - **Texto:** o editor do painel grava em Lexical; `src/lib/cms` converte em HTML, inclusive o bloco "Vídeo do YouTube".
+- **Pré-visualização:** rascunho aparece nesta página só para quem está logado no painel (`src/lib/cms/preview.ts`, ver [painel.md](../painel.md)).

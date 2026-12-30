@@ -14,6 +14,10 @@ export const openAccess: CollectionConfig["access"] = { read: () => true, create
 export const draftAccess: CollectionConfig["access"] = { read: publishedOrLoggedIn, create: loggedIn, update: loggedIn, delete: loggedIn };
 export const drafts: CollectionConfig["versions"] = { drafts: true, maxPerDoc: 20 };
 
+/** Botão "Ver no site" ao lado de Salvar. */
+export const seeOnSite = { edit: { beforeDocumentControls: ["/cms/admin/VerNoSite#VerNoSite"] } };
+export const seeOnSiteGlobal = { elements: seeOnSite.edit };
+
 /* ---------- Atualização do site ---------- */
 
 /**

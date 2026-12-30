@@ -9,6 +9,9 @@ export const formatDate = (iso: string) =>
 export const formatDateLong = (iso: string) =>
   new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", year: "numeric", timeZone: TZ }).format(toDate(iso));
 
+export const formatDateTime = (iso: string) =>
+  new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: TZ }).format(new Date(iso)).replace(",", "");
+
 /** Partes para o "bloco de data" dos eventos: dia, mês abreviado, dia da semana e hora. */
 export function dateParts(iso: string) {
   const d = new Date(iso);

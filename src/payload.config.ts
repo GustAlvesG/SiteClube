@@ -10,6 +10,7 @@ import { Documents, Media } from "./cms/collections/arquivos";
 import { Events, Faq, Galleries, Highlights, News, NewsCategories, Pages, Sports } from "./cms/collections/conteudo";
 import { Messages, Users } from "./cms/collections/sistema";
 import { HomeHero, SiteSettings } from "./cms/globals";
+import { livePreview } from "./cms/preview";
 import { youtubeId } from "./lib/youtubeId";
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
@@ -46,7 +47,13 @@ export default buildConfig({
     user: "users",
     avatar: "default", // o padrão consultaria o Gravatar, um serviço externo, com o e-mail do usuário
     importMap: { baseDir: dir, importMapFile: path.resolve(dir, "app/(payload)/admin/importMap.js") },
-    meta: { titleSuffix: " · Clube dos Funcionários" },
+    meta: { titleSuffix: " · Clube dos Funcionários", icons: [{ rel: "icon", type: "image/svg+xml", url: "/icon.svg" }] },
+    // Aparência: src/app/(payload)/custom.css. Mudou um caminho daqui? `npm run cms:gerar`.
+    components: {
+      graphics: { Logo: "/cms/admin/Marca#Logo", Icon: "/cms/admin/Marca#Marca" },
+      views: { dashboard: { Component: "/cms/admin/Inicio#Inicio" } },
+    },
+    livePreview,
     dateFormat: "dd/MM/yyyy HH:mm",
     timezones: { defaultTimezone: "America/Sao_Paulo" },
   },
