@@ -5,6 +5,7 @@ import { Icon } from "@/components/Icon";
 import { EmptyState, FilterChips, Page, PageTitle } from "@/components/ui";
 import { api } from "@/lib/api";
 import { SECTION_AREA } from "@/lib/areas";
+import { comBase } from "@/socio/utils/base-path";
 
 export const metadata: Metadata = { title: "Notícias" };
 
@@ -35,7 +36,7 @@ export default async function NewsPage({ searchParams }: Props) {
       </PageTitle>
 
       <div className="mb-6 flex flex-col gap-3">
-        <form role="search" action="/noticias" className="relative">
+        <form role="search" action={comBase("/noticias")} className="relative">
           <label htmlFor="q-noticias" className="sr-only">Buscar notícias</label>
           <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-ink-3" />
           <input id="q-noticias" name="q" type="search" defaultValue={q} placeholder="Buscar notícias" className="h-12 w-full rounded-full border pl-12 pr-28 text-base" />

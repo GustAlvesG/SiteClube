@@ -25,3 +25,15 @@ Mudou um campo de cadastro? Mude juntos: a coleção em `src/cms`, a leitura em 
 Sem níveis de permissão, por decisão do Clube: todo usuário do painel edita tudo. Mensagens de contato e ouvidoria contêm dados pessoais (LGPD): nunca as exponha na API pública, em logs ou no corpo de e-mails.
 
 Rode também `npm run verificar` (ponta a ponta, contra o site local) antes de dar por pronta uma mudança no painel, na leitura do banco ou nos formulários.
+
+## Regras acrescentadas em 30/12/2026, com a entrada dos serviços do sócio (valem no lugar das anteriores quando houver conflito)
+
+O antigo site de reservas (projeto `clubeel`) agora faz parte deste, que atende por `cfcsn.com.br`. Antes de mexer em quadras, ingressos, torneios, replay, luz, espaços sociais, assinatura, Termo de Menores, aprovação ou painel de números, leia `docs/resumo-modulos/Serviços do sócio.md` e o resumo do módulo.
+
+- O conteúdo do site continua sem ligação com o Lara. **Só os serviços do sócio usam o Lara**, sempre pelo servidor: endpoint novo chamado pelo navegador precisa entrar na lista de `src/pages/api/backend/[...path].ts`, com a expressão mais fechada possível.
+- O front não decide regra de negócio dos serviços: mostra o que o Lara responde. Valor de cobrança é sempre recalculado no servidor, e pagamento é conferido na eRede pelo `tid`.
+- Segredos (`INTERNAL_*`, `LARA_*`, `NEXTAUTH_SECRET`, `WHATSAPP_*`) nunca vão para o navegador nem para logs. Nunca registre `cardData`.
+- Não mude os endereços `/assinar`, `/ingressos/pedido`, `/termo-menores` e `/api/whatsapp/*`: há links enviados e webhooks cadastrados.
+- O site também roda em `/homolog` (`docs/homologacao.md`). Endereço interno fora de `<Link>`, `router.push` e `redirect()` de página passa por `comBase` (`src/socio/utils/base-path.ts`): `fetch`, `<a href>`, `<form action>`, imagem de `public/`, cookie e `redirect()` em `route.ts`.
+- Tela de serviço que exige login entra em `src/proxy.ts`; toda tela de serviço entra em `src/socio/utils/rotas.ts`.
+- Mexeu na assinatura, no Termo de Menores, no login ou no layout? Rode também `npm run test:e2e`.

@@ -1,0 +1,255 @@
+/*
+ * Esporte (/places): faixa de datas e cartões de quadra.
+ * Os cartões (placeCard…) também são usados pelo seletor da Luz da quadra.
+ */
+
+/* --------------------------------------------------------- Faixa de datas */
+
+.dateSelectionContainer {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  user-select: none;
+}
+
+.dateSelectionArrow {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--cor-line-strong);
+  background: var(--cor-surface);
+  color: var(--cor-ink-2);
+  cursor: pointer;
+}
+
+.dateSelectionArrow:hover:not(:disabled) {
+  color: var(--cor-grena-ink);
+  border-color: rgb(var(--grena) / .5);
+}
+
+.dateSelectionArrow:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+.dateSelectionContentView {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+/*
+ * A lista tem 3× a largura visível e mostra o terço do meio; as setas animam
+ * para um dos lados (`.next`/`.prev`) antes de trocar o bloco de datas.
+ */
+.dateSelection {
+  display: flex;
+  width: 300%;
+  transform: translateX(-33.333%);
+  transition: transform .5s cubic-bezier(.25, .8, .25, 1);
+  list-style: none;
+  padding: 4px 0;
+}
+
+.dateSelection.next { transform: translateX(-66.666%); }
+.dateSelection.prev { transform: translateX(0%); }
+
+.dateSelection > li {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  padding: 0 4px;
+}
+
+.dateSelectionItem {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 8px 2px;
+  border-radius: 16px;
+  border: 1px solid var(--cor-line-strong);
+  background: var(--cor-surface);
+  color: var(--cor-ink);
+  cursor: pointer;
+  transition: border-color .15s, background-color .15s;
+}
+
+.dateSelectionItem:hover:not(:disabled) {
+  border-color: rgb(var(--grena) / .5);
+}
+
+.dateWeekday,
+.dateMonth {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--cor-ink-3);
+}
+
+.dateMonth {
+  font-weight: 600;
+  text-transform: lowercase;
+  letter-spacing: 0;
+}
+
+.dateDay {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.dateSelectedItem,
+.dateSelectedItem:hover:not(:disabled) {
+  background: var(--cor-grena);
+  border-color: var(--cor-grena);
+  color: #fff;
+}
+
+.dateSelectedItem .dateWeekday,
+.dateSelectedItem .dateMonth {
+  color: rgb(255 255 255 / .8);
+}
+
+.dateItemDisabled {
+  opacity: .35;
+  cursor: not-allowed;
+  border-style: dashed;
+}
+
+/* ---------------------------------------------------------- Cartões de quadra */
+
+.placeList {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+@media (max-width: 420px) {
+  .placeList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.placeCard {
+  background: var(--cor-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  border: 1px solid rgb(var(--line) / .6);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.placeCardDisabled .placeCardImage {
+  filter: grayscale(.6);
+  opacity: .75;
+}
+
+.placeCardImageContainer {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: rgb(var(--a-quadras));
+}
+
+.placeCardImage {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+}
+
+.statusBadge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  max-width: calc(100% - 20px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 1px 3px rgb(0 0 0 / .15);
+}
+
+.available {
+  background: var(--cor-ok-soft);
+  color: var(--cor-ok);
+}
+
+.unavailable {
+  background: var(--cor-subtle);
+  color: var(--cor-ink-3);
+}
+
+.placeCardInfo {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.placeCardTitle {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+}
+
+.placeAction {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-weight: 700;
+  font-size: 14.5px;
+  text-align: center;
+}
+
+.btnReserve {
+  background: var(--cor-grena);
+  color: #fff;
+  cursor: pointer;
+}
+
+.btnReserve:hover:not(:disabled) {
+  background: var(--cor-grena-hover);
+}
+
+.btnReserve:disabled {
+  background: var(--cor-subtle);
+  color: var(--cor-ink-3);
+  border-color: var(--cor-line);
+  cursor: not-allowed;
+}
+
+.disabledText {
+  background: var(--cor-subtle);
+  color: var(--cor-ink-3);
+  border-style: dashed;
+  border-color: var(--cor-line-strong);
+}

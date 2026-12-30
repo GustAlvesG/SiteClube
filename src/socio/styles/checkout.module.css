@@ -1,0 +1,336 @@
+/* Checkout (/checkout): resumo do pedido, pagamento e tela de resultado. */
+
+.checkoutLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  grid-template-areas: 'payment summary';
+  gap: 22px;
+  align-items: start;
+}
+
+.paymentSection {
+  grid-area: payment;
+  min-width: 0;
+}
+
+.cartSection {
+  grid-area: summary;
+  position: sticky;
+  top: calc(var(--header-height) + 20px);
+  min-width: 0;
+}
+
+.paymentPanel,
+.summaryPanel {
+  background: var(--cor-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  border: 1px solid rgb(var(--line) / .6);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.checkoutTitle {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+}
+
+.emptyCheckoutContent {
+  border: 1.5px dashed var(--cor-line-strong);
+  border-radius: var(--radius-card);
+  padding: 32px 20px;
+  text-align: center;
+  color: var(--cor-ink-2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.emptyCheckoutContent h2 {
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: var(--cor-ink);
+}
+
+/* ------------------------------------------------------------ Itens */
+
+.cartList {
+  display: flex;
+  flex-direction: column;
+}
+
+.cartItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--cor-line);
+  transition: opacity .2s;
+}
+
+.cartItem:last-child {
+  border-bottom: 0;
+}
+
+.itemCancelling {
+  opacity: .45;
+  pointer-events: none;
+}
+
+.cartItemContent {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+}
+
+.scheduleImage {
+  width: 56px !important;
+  flex: none;
+  border-radius: 12px;
+}
+
+.scheduleInfo {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.scheduleInfo h3 {
+  font-size: 14.5px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scheduleInfo span {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12.5px;
+  color: var(--cor-ink-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.scheduleInfo svg {
+  color: var(--cor-ink-3);
+  width: 12px;
+}
+
+.cartItemActions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.priceTag {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cancelScheduleButton {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--cor-ink-3);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.cancelScheduleButton:hover:not(:disabled) {
+  background: var(--cor-danger-soft);
+  color: var(--cor-danger);
+}
+
+.summaryTotal {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--cor-line);
+  color: var(--cor-ink-2);
+}
+
+.summaryTotalValue {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--cor-ink);
+}
+
+/* ------------------------------------------------- Resumo recolhível (celular) */
+
+.mobileSummaryToggle {
+  display: none;
+}
+
+.chevronIcon {
+  font-size: 11px;
+  transition: transform .2s;
+}
+
+.chevronRotated {
+  transform: rotate(180deg);
+}
+
+@media (max-width: 900px) {
+  .checkoutLayout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'summary'
+      'payment';
+    gap: 14px;
+  }
+
+  .cartSection {
+    position: static;
+  }
+
+  .mobileSummaryToggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--cor-line);
+    background: var(--cor-surface);
+    box-shadow: var(--shadow-card);
+    color: var(--cor-ink);
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .mobileSummaryLabel {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .summaryTotalLabel {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  .cartContent {
+    display: none;
+    margin-top: 10px;
+  }
+
+  .cartSectionExpanded {
+    display: block;
+  }
+
+  .paymentPanel,
+  .summaryPanel {
+    padding: 16px;
+  }
+}
+
+/* --------------------------------------------------------------- Resultado */
+
+.statusWrapper {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0;
+}
+
+.statusCard {
+  width: 100%;
+  max-width: 560px;
+  background: var(--cor-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  border: 1px solid rgb(var(--line) / .6);
+  padding: 36px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.statusCard h2 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+
+.statusCard p {
+  color: var(--cor-ink-2);
+  max-width: 52ch;
+}
+
+.statusIcon {
+  width: 68px;
+  height: 68px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+}
+
+.statusSuccess {
+  background: var(--cor-ok-soft);
+  color: var(--cor-ok);
+}
+
+.statusExpired {
+  background: var(--cor-warn-soft);
+  color: var(--cor-warn);
+}
+
+.statusError {
+  background: var(--cor-danger-soft);
+  color: var(--cor-danger);
+}
+
+.statusButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 10px 24px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--cor-grena);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.statusButton:hover {
+  background: var(--cor-grena-hover);
+}
+
+.redirectTimer {
+  font-size: 13px;
+  color: var(--cor-ink-3);
+}
+
+.redirectTimer span {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--cor-ink-2);
+}

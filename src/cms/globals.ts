@@ -45,7 +45,8 @@ export const SiteSettings: GlobalConfig = {
     ] },
     { name: "external", label: "Links dos sistemas parceiros", type: "group", fields: [
       { name: "memberPortal", label: "Portal do Sócio", type: "text", required: true, validate: validHref },
-      { name: "spaces", label: "Aluguel de espaços", type: "text", required: true, validate: validHref },
+      // Sem uso desde a unificação com as reservas (o endereço antigo leva a este mesmo site). Escondido para não confundir; a coluna fica.
+      { name: "spaces", label: "Aluguel de espaços", type: "text", required: true, validate: validHref, admin: { hidden: true } },
       { name: "tickets", label: "Ingressos", type: "text", required: true, validate: validHref },
     ] },
   ],

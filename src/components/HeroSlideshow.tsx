@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { HeroPhoto } from "@/lib/api/types";
+import { comBaseUmaVez } from "@/socio/utils/base-path";
 import { IconSwap } from "./Icon";
 
 const INTERVAL = 7000; // tempo de cada foto
@@ -150,7 +151,7 @@ function HeroSlideshow({ photos, onChange }: { photos: HeroPhoto[]; onChange: (i
             >
               <div ref={(el) => { layers.current[i] = el; }} className="absolute inset-0">
                 <Image
-                  src={p.image.url}
+                  src={comBaseUmaVez(p.image.url)}
                   alt={p.image.alt}
                   fill
                   sizes="100vw"

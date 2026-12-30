@@ -1,0 +1,215 @@
+/* Painel de entrada/cadastro do sócio (/login). */
+
+.sidebar {
+  width: 460px;
+  max-width: 100%;
+  flex: none;
+  min-height: 100%;
+  overflow-y: auto;
+  padding: calc(40px + env(safe-area-inset-top, 0px)) 40px calc(40px + env(safe-area-inset-bottom, 0px));
+  background: var(--cor-surface);
+  border-right: 1px solid var(--cor-line);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.sidebarHeader {
+  height: 44px;
+  margin-bottom: 18px;
+}
+
+.logoImage {
+  height: 100%;
+  width: auto;
+}
+
+.logoDark {
+  display: none;
+}
+
+:global(.dark) .logoLight { display: none; }
+:global(.dark) .logoDark { display: block; }
+
+.welcomeTitle {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1.15;
+}
+
+.loginMessage {
+  margin-top: -10px;
+  color: var(--cor-ink-2);
+}
+
+.sidebarBody {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.inputGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.inputGroup label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cor-ink-2);
+}
+
+.inputGroup input {
+  min-height: 48px;
+}
+
+.forgotPasswordLink {
+  align-self: flex-end;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--cor-grena-ink);
+  cursor: pointer;
+}
+
+.forgotPasswordLink:hover {
+  text-decoration: underline;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--cor-grena);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color .15s;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--cor-grena-hover);
+}
+
+.button:disabled {
+  opacity: .6;
+  cursor: progress;
+}
+
+.actionTextContainer {
+  display: flex;
+  justify-content: center;
+  padding-top: 4px;
+}
+
+.actionText {
+  color: var(--cor-ink-2);
+  cursor: pointer;
+  text-align: center;
+}
+
+.actionText span {
+  font-weight: 700;
+  color: var(--cor-grena-ink);
+}
+
+.actionText:hover span {
+  text-decoration: underline;
+}
+
+/* Falha de comunicação com o sistema */
+.maintenanceContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.maintenanceIcon {
+  width: 64px;
+  height: 64px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  background: var(--cor-warn-soft);
+  color: var(--cor-warn);
+}
+
+.maintenanceTitle {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.maintenanceText {
+  color: var(--cor-ink-2);
+}
+
+/*
+ * Volta para a página de boas-vindas da raiz, onde ficam as áreas abertas
+ * (RePET e torneios). Fica no fim do painel.
+ */
+.homeLink {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--cor-line);
+  font-weight: 700;
+  color: var(--cor-grena-ink);
+}
+
+.homeLink:hover {
+  text-decoration: underline;
+}
+
+.homeLinkHint {
+  flex-basis: 100%;
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--cor-ink-3);
+}
+
+/*
+ * No celular as fotos do clube ficam ao fundo (auth.module.css) e o painel
+ * vira um cartão translúcido por cima delas.
+ */
+@media (max-width: 900px) {
+  .sidebar {
+    position: relative;
+    z-index: 1;
+    width: auto;
+    min-height: 0;
+    overflow: visible;
+    margin: calc(24px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px));
+    padding: 24px 20px;
+    border: 1px solid rgb(var(--line) / .6);
+    border-radius: var(--radius-card);
+    background: rgb(var(--surface) / .9);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: var(--shadow-pop);
+  }
+
+  .sidebarHeader {
+    height: 38px;
+    margin-bottom: 4px;
+  }
+
+  .homeLink {
+    margin-top: 6px;
+  }
+}

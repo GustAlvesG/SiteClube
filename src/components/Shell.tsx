@@ -3,12 +3,18 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { signOut, useSession } from "next-auth/react";
 import { areaVars } from "@/lib/areas";
-import { PRIMARY, type NavGroup } from "@/lib/navigation";
+import { ACCOUNT, PRIMARY, type NavGroup } from "@/lib/navigation";
+import { useCart } from "@/socio/context/CartContext";
+import { comBase } from "@/socio/utils/base-path";
 import { Icon, IconSwap } from "./Icon";
 import { Shield } from "./Shield";
 
-const isActive = (path: string, href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+/** Telas que pertencem a uma aba com outro endereço. */
+const ALIASES: Record<string, string[]> = { "/quadras": ["/places", "/place", "/checkout"], "/ingressos": ["/torneios", "/mesas"] };
+const inside = (path: string, href: string) => path === href || path.startsWith(`${href}/`);
+const isActive = (path: string, href: string) => (href === "/" ? path === "/" : [href, ...(ALIASES[href] ?? [])].some((h) => inside(path, h)));
 
 /* ---------- Logo: único lugar onde o carmim aparece ---------- */
 export function Logo({ compact = false }: { compact?: boolean }) {
@@ -26,7 +32,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
 }
 
 /* ---------- Tema ---------- */
-export function ThemeToggle() {
+export function ThemeToggle({ className = "inline-flex" }: { className?: string }) {
   const [dark, setDark] = useState<boolean | null>(null);
   useEffect(() => setDark(document.documentElement.classList.contains("dark")), []);
   const toggle = () => {
@@ -40,16 +46,51 @@ export function ThemeToggle() {
     setDark(next);
   };
   return (
-    <button type="button" onClick={toggle} className="press inline-flex size-11 items-center justify-center rounded-full text-ink-2 hover:bg-subtle hover:text-ink" aria-label={dark ? "Usar tema claro" : "Usar tema escuro"}>
+    <button type="button" onClick={toggle} className={`press ${className} size-11 items-center justify-center rounded-full text-ink-2 hover:bg-subtle hover:text-ink`} aria-label={dark ? "Usar tema claro" : "Usar tema escuro"}>
       <IconSwap on={!!dark} a="sun" b="moon" />
     </button>
   );
 }
 
+/* ---------- Conta do sócio (sessão do Lara, a mesma das reservas) ---------- */
+function AccountSection({ onClose }: { onClose: () => void }) {
+  const { data: session } = useSession();
+  if (!session?.user) return null;
+  // O link do painel de números é só conveniência: quem autoriza é o Lara, a cada página.
+  const items = [...ACCOUNT, ...(session.user.site_role === "administrador" ? [{ label: "Painel de números", href: "/painel" }] : [])];
+  return (
+    <section style={areaVars("perfil")} aria-label="Minha conta">
+      <div className="mb-1 flex items-center gap-3 px-2">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-area text-area-ink"><Icon name="user" /></span>
+        <p className="min-w-0 leading-tight">
+          <strong className="block truncate">{session.user.name}</strong>
+          {session.user.title && <span className="text-sm text-ink-2">Matrícula <span className="font-mono">{session.user.title}</span></span>}
+        </p>
+      </div>
+      <ul>
+        {items.map((i) => (
+          <li key={i.href}>
+            <Link href={i.href} onClick={onClose} className="flex min-h-12 items-center justify-between rounded-xl px-2 hover:bg-subtle">
+              {i.label}
+              <Icon name="chevron-right" className="size-4 text-ink-3" />
+            </Link>
+          </li>
+        ))}
+        <li>
+          <button type="button" onClick={() => signOut({ callbackUrl: comBase("/login") })} className="flex min-h-12 w-full items-center justify-between rounded-xl px-2 text-left font-bold text-danger hover:bg-subtle">
+            Sair <Icon name="logout" className="size-4" />
+          </button>
+        </li>
+      </ul>
+    </section>
+  );
+}
+
 /* ---------- Menu completo: <dialog> (gaveta de baixo no celular, painel lateral no computador) ---------- */
-function MenuSheet({ open, onClose, links, groups }: { open: boolean; onClose: () => void; groups: NavGroup[]; links: { memberPortal: string; spaces: string } }) {
+function MenuSheet({ open, onClose, links, groups }: { open: boolean; onClose: () => void; groups: NavGroup[]; links: { memberPortal: string } }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const path = usePathname();
+  const path = usePathname() ?? "";
+  const { status } = useSession();
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -74,22 +115,26 @@ function MenuSheet({ open, onClose, links, groups }: { open: boolean; onClose: (
         <span className="hidden font-display font-semibold lg:block">Menu</span>
       </div>
       <div className="flex flex-col gap-6 p-4 pb-safe">
-        <form action="/busca" role="search" className="relative">
+        <form action={comBase("/busca")} role="search" className="relative">
           <label htmlFor="menu-q" className="sr-only">Buscar no site</label>
           <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-ink-3" />
           <input id="menu-q" name="q" type="search" placeholder="Buscar modalidade, notícia, evento" className="h-12 w-full rounded-full border pl-12 pr-4 text-base" />
         </form>
 
         <div className="grid grid-cols-2 gap-2">
-          <a href={links.memberPortal} target="_blank" rel="noopener" className="press flex min-h-14 items-center gap-2 rounded-2xl bg-grena px-4 text-sm font-bold text-white">
-            <Icon name="user" /> Portal do Sócio
-          </a>
-          <a href={links.spaces} target="_blank" rel="noopener" className="press flex min-h-14 items-center gap-2 rounded-2xl border border-line-strong px-4 text-sm font-bold">
-            <Icon name="building" /> Alugar espaço
+          {status !== "authenticated" && (
+            <Link href="/login" onClick={onClose} className="press flex min-h-14 items-center gap-2 rounded-2xl bg-grena px-4 text-sm font-bold text-white">
+              <Icon name="user" /> Entrar
+            </Link>
+          )}
+          <a href={links.memberPortal} target="_blank" rel="noopener" className="press flex min-h-14 items-center gap-2 rounded-2xl border border-line-strong px-4 text-sm font-bold">
+            <Icon name="external" /> Portal do Sócio
           </a>
         </div>
 
-        <nav aria-label="Seções" className="lg:hidden">
+        <AccountSection onClose={onClose} />
+
+        <nav aria-label="Seções" className="xl:hidden">
           <ul className="grid grid-cols-1 gap-1">
             {PRIMARY.slice(4).map((i) => (
               <li key={i.href}>
@@ -126,9 +171,11 @@ function MenuSheet({ open, onClose, links, groups }: { open: boolean; onClose: (
 }
 
 /* ---------- Cabeçalho + barra inferior ---------- */
-export function SiteChrome({ links, groups }: { groups: NavGroup[]; links: { memberPortal: string; spaces: string } }) {
-  const path = usePathname();
+export function SiteChrome({ links, groups }: { groups: NavGroup[]; links: { memberPortal: string } }) {
+  const path = usePathname() ?? "";
   const [menu, setMenu] = useState(false);
+  const { data: session } = useSession();
+  const { cart } = useCart();
   const close = useCallback(() => setMenu(false), []);
 
   // Na home o cabeçalho fica transparente sobre a foto (#hero) e ganha fundo quando ela passa
@@ -159,14 +206,14 @@ export function SiteChrome({ links, groups }: { groups: NavGroup[]; links: { mem
       >
         <div className="mx-auto flex h-16 max-w-page items-center gap-2 px-4 sm:px-6">
           <Logo />
-          <nav aria-label="Principal" className="ml-6 hidden lg:block">
+          <nav aria-label="Principal" className="ml-3 hidden lg:block xl:ml-6">
             <ul className="flex items-center gap-1">
-              {PRIMARY.map((i) => (
-                <li key={i.href}>
+              {PRIMARY.map((i, n) => (
+                <li key={i.href} className={n > 4 ? "hidden xl:block" : undefined}>
                   <Link
                     href={i.href}
                     aria-current={isActive(path, i.href) ? "page" : undefined}
-                    className="press inline-flex min-h-11 items-center rounded-full px-4 text-sm font-bold text-ink-2 hover:bg-subtle hover:text-ink aria-[current=page]:bg-grena-tint aria-[current=page]:text-grena-ink"
+                    className="press inline-flex min-h-11 items-center rounded-full px-3 text-sm font-bold text-ink-2 hover:bg-subtle hover:text-ink aria-[current=page]:bg-grena-tint aria-[current=page]:text-grena-ink"
                   >
                     {i.label}
                   </Link>
@@ -178,10 +225,23 @@ export function SiteChrome({ links, groups }: { groups: NavGroup[]; links: { mem
             <Link href="/busca" className="press inline-flex size-11 items-center justify-center rounded-full text-ink-2 hover:bg-subtle hover:text-ink" aria-label="Buscar no site">
               <Icon name="search" />
             </Link>
-            <ThemeToggle />
-            <a href={links.memberPortal} target="_blank" rel="noopener" className="press ml-1 hidden min-h-11 items-center gap-2 rounded-full bg-grena px-5 text-sm font-bold text-white hover:bg-grena-hover sm:inline-flex">
-              <Icon name="user" className="size-4" /> Portal do Sócio
-            </a>
+            {/* No celular a sacola toma o lugar do tema: não cabem os dois ao lado do logo em 360px. */}
+            <ThemeToggle className={cart.length > 0 ? "hidden sm:inline-flex" : "inline-flex"} />
+            {cart.length > 0 && (
+              <Link href="/checkout" aria-label={`Carrinho: ${cart.length} ${cart.length === 1 ? "horário" : "horários"}`} className="press relative inline-flex size-11 items-center justify-center rounded-full text-ink-2 hover:bg-subtle hover:text-ink">
+                <Icon name="bag" />
+                <span className="absolute right-0.5 top-0.5 flex size-5 items-center justify-center rounded-full bg-grena text-[11px] font-bold text-white">{cart.length}</span>
+              </Link>
+            )}
+            {session?.user ? (
+              <button type="button" onClick={() => setMenu(true)} aria-haspopup="dialog" aria-label="Minha conta" className="press ml-1 hidden min-h-11 max-w-40 items-center gap-2 rounded-full bg-grena px-5 text-sm font-bold text-white hover:bg-grena-hover sm:inline-flex">
+                <Icon name="user" className="size-4 shrink-0" /> <span className="truncate">{session.user.name?.split(" ")[0]}</span>
+              </button>
+            ) : (
+              <Link href="/login" className="press ml-1 hidden min-h-11 items-center gap-2 rounded-full bg-grena px-5 text-sm font-bold text-white hover:bg-grena-hover sm:inline-flex">
+                <Icon name="user" className="size-4" /> Entrar
+              </Link>
+            )}
             <button type="button" onClick={() => setMenu(true)} className="press hidden min-h-11 items-center gap-2 rounded-full px-4 text-sm font-bold text-ink-2 hover:bg-subtle lg:inline-flex" aria-haspopup="dialog">
               <Icon name="menu" /> Mais
             </button>

@@ -7,7 +7,7 @@ import { boardHref, BOARDS } from "@/lib/boards";
 
 /** Abas dos poderes. São links (cada poder tem endereço próprio); no celular a faixa rola de lado e mostra a aba atual. */
 export function BoardTabs() {
-  const path = usePathname();
+  const path = usePathname() ?? "";
   const strip = useRef<HTMLElement>(null);
   const current = useRef<HTMLAnchorElement>(null);
 

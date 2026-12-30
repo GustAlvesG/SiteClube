@@ -6,24 +6,33 @@
 import { readFileSync } from "node:fs";
 
 const B = process.env.VERIFICAR_URL || "http://localhost:3123";
+/** "/homolog" quando a URL traz o prefixo da homologação: os endereços que o site devolve também o trazem. */
+const P0 = new URL(B).pathname.replace(/\/$/, "");
 if (!["localhost", "127.0.0.1"].includes(new URL(B).hostname)) throw new Error("Só roda contra localhost: este script grava no banco.");
 
 let failures = 0;
 const check = (name, ok, extra = "") => { if (!ok) failures++; console.log(`${ok ? "ok   " : "FALHA"} ${name}${ok ? "" : ` ${extra}`}`); };
-const get = async (u, o) => { const r = await fetch(B + u, { redirect: "manual", ...o }); return { s: r.status, t: await r.text(), l: r.headers.get("location"), h: r.headers }; };
+const get = async (u, o) => { const r = await fetch(B + (P0 ? u.replace(/^\/(?=\?|$)/, "") : u), { redirect: "manual", ...o }); return { s: r.status, t: await r.text(), l: r.headers.get("location"), h: r.headers }; };
 const J = { "content-type": "application/json" };
 
 for (let i = 0; ; i++) { try { await fetch(B + "/robots.txt"); break; } catch (e) { if (i > 60) throw e; await new Promise((r) => setTimeout(r, 500)); } }
 
 /* ---------- Páginas públicas ---------- */
-const PAGES = ["/", "/esportes", "/esportes/natacao", "/eventos", "/noticias", "/fotos", "/busca?q=natacao", "/o-clube/historia", "/o-clube/hino", "/administracao/poderes-do-clube", "/administracao/poderes-do-clube/conselho-deliberativo", "/administracao/poderes-do-clube/diretoria", "/administracao/poderes-do-clube/comissao-fiscal", "/administracao/poderes-do-clube/ex-presidentes", "/administracao/poderes-do-clube/benemeritos", "/transparencia", "/transparencia?tipo=atas", "/projetos-cbc", "/revista", "/duvidas", "/localizacao", "/contato", "/ouvidoria", "/sitemap.xml", "/robots.txt", "/audio/hino.mp3"];
+const PAGES = ["/", "/esportes", "/esportes/natacao", "/eventos", "/noticias", "/fotos", "/busca?q=natacao", "/o-clube/historia", "/o-clube/hino", "/administracao/poderes-do-clube", "/administracao/poderes-do-clube/conselho-deliberativo", "/administracao/poderes-do-clube/diretoria", "/administracao/poderes-do-clube/comissao-fiscal", "/administracao/poderes-do-clube/ex-presidentes", "/administracao/poderes-do-clube/benemeritos", "/transparencia", "/transparencia?tipo=atas", "/projetos-cbc", "/revista", "/duvidas", "/localizacao", "/contato", "/ouvidoria", "/sitemap.xml", "/robots.txt", "/audio/hino.mp3", "/ingressos", "/torneios", "/replay", "/login", "/assinar", "/aprovacao/login"];
 await Promise.all(PAGES.map(async (p) => { const r = await get(p); check(`abre ${p}`, r.s === 200, r.s); }));
 for (const [from, to] of [["/site/clube/historia", "/o-clube/historia"], ["/site/clube/faq", "/duvidas"], ["/site/noticias/12/teste", "/noticias/teste"], ["/site/administracao/documentos-e-atas", "/transparencia?tipo=atas"], ["/site/contato/ouvidoria", "/ouvidoria"], ["/site/administracao/poderes-do-clube", "/administracao/poderes-do-clube"], ["/administracao/poderes-do-clube/grande-conselho", "/administracao/poderes-do-clube"]]) {
-  const r = await get(from); check(`endereço antigo ${from}`, r.s === 308 && r.l === to, `${r.s} ${r.l}`);
+  const r = await get(from); check(`endereço antigo ${from}`, r.s === 308 && r.l === P0 + to, `${r.s} ${r.l}`);
 }
 for (const p of ["/nao-existe", "/noticias/nao-existe", "/o-clube/nao-existe", "/esportes/nao-existe", "/fotos/nao-existe", "/administracao/historia", "/administracao/poderes-do-clube/nao-existe", "/site/assets/docs/nao-existe.pdf"]) { const r = await get(p); check(`404 em ${p}`, r.s === 404, r.s); }
 const home = await get("/");
 check("cabeçalhos de segurança", home.h.get("x-content-type-options") === "nosniff" && home.h.get("x-frame-options") === "SAMEORIGIN" && !home.h.get("x-powered-by"));
+
+/* ---------- Serviços do sócio (sem o Lara: só o que é do site) ---------- */
+for (const p of ["/quadras", "/profile", "/luz", "/meus-videos", "/painel"]) { const r = await get(p); check(`${p} pede login de sócio`, r.s === 307 && r.l?.includes("/login?callbackUrl="), `${r.s} ${r.l}`); }
+const area = await get("/?area=social"); check("endereço antigo /?area=social", area.s === 307 && area.l === `${P0}/quadras?area=social`, `${area.s} ${area.l}`);
+check("proxy do Lara recusa visitante e endpoint fora da lista", (await get("/api/backend/places/group")).s === 401 && (await get("/api/backend/dashboard/access")).s === 403);
+const sign = await get("/assinar"); check("assinatura: câmera liberada, sem cache nem busca", sign.h.get("permissions-policy")?.startsWith("camera=(self)") && sign.h.get("x-robots-tag")?.includes("noindex") && sign.h.get("cache-control")?.includes("no-store"));
+check("câmera bloqueada no resto do site", home.h.get("permissions-policy")?.startsWith("camera=()"));
 
 /* ---------- Visitante não entra ---------- */
 for (const c of ["users", "messages"]) check(`visitante não lê ${c}`, (await get(`/api/${c}`)).s === 403);
@@ -62,23 +71,23 @@ if (login.s === 200) {
     await get("/noticias");
     check("rascunho fora do site e da API", (await get(`/noticias/${news.slug}`)).s === 404 && !(await has("/api/news?limit=100", news.slug)));
     /* Pré-visualização: precisa do modo ligado e da sessão do painel, os dois. */
-    const token = Authorization.slice(4);
+    const token = Authorization.slice(4), COOKIE = P0 ? "payload-homolog-token" : "payload-token";
     check("prévia recusa visitante", (await get(`/previa?colecao=news&id=${news.id}`)).s === 401 && (await get("/previa")).s === 401);
-    const on = await get(`/previa?colecao=news&id=${news.id}`, { headers: { Cookie: `payload-token=${token}` } });
+    const on = await get(`/previa?colecao=news&id=${news.id}`, { headers: { Cookie: `${COOKIE}=${token}` } });
     const mode = on.h.getSetCookie().map((c) => c.split(";")[0]).find((c) => c.startsWith("__prerender_bypass=")) ?? "";
-    const P = { headers: { Cookie: `payload-token=${token}; ${mode}` } };
+    const P = { headers: { Cookie: `${COOKIE}=${token}; ${mode}` } };
     const seen = await get(`/noticias/${news.slug}`, P);
-    check("prévia mostra o rascunho a quem entrou", on.s === 307 && on.l === `/noticias/${news.slug}` && !!mode && seen.s === 200 && seen.t.includes("Verificação Automática"), `${on.s} ${on.l} ${seen.s}`);
+    check("prévia mostra o rascunho a quem entrou", on.s === 307 && on.l === `${P0}/noticias/${news.slug}` && !!mode && seen.s === 200 && seen.t.includes("Verificação Automática"), `${on.s} ${on.l} ${seen.s}`);
     check("modo ligado sem sessão não mostra rascunho", (await get(`/noticias/${news.slug}`, { headers: { Cookie: mode } })).s === 404);
     check("prévia não entra no cache dos visitantes", (await get(`/noticias/${news.slug}`)).s === 404 && !(await has("/noticias", "Verificação Automática")));
     const partial = [["news", { title: "Só o título" }], ["events", { title: "Só o nome" }], ["galleries", { title: "Só o título" }], ["sports", { name: "Só o nome" }], ["pages", { title: "Só o título" }], ["highlights", { title: "Só o título" }]];
     for (const [c, data] of partial) {
       const d = await create(c, { ...data, _status: "draft" }, "?draft=true");
       const to = await get(`/previa?colecao=${c}&id=${d.id}`, P);
-      const r = to.l ? await get(to.l, P) : to;
+      const r = to.l ? await get(to.l.slice(P0.length), P) : to;
       check(`prévia de ${c} incompleto`, r.s === 200 && r.t.includes(data.title ?? data.name), `${to.s} ${to.l} ${r.s}`);
     }
-    for (const x of ["https://example.com", "//example.com", "/\\example.com"]) check(`sair da prévia não leva para fora (${x})`, (await get(`/previa/sair?para=${encodeURIComponent(x)}`)).l === "/");
+    for (const x of ["https://example.com", "//example.com", "/\\example.com"]) check(`sair da prévia não leva para fora (${x})`, (await get(`/previa/sair?para=${encodeURIComponent(x)}`)).l === (P0 || "/"));
     const start = await get("/admin", P);
     check("tela inicial do painel", start.s === 200 && start.t.includes("Nova notícia") && start.t.includes("Só o título"));
 
@@ -119,14 +128,14 @@ if (login.s === 200) {
     }
 
     const doc = JSON.parse((await get("/api/documents?limit=1&where[legacyPath][exists]=true")).t).docs[0];
-    if (doc) { const r = await get(encodeURI(doc.legacyPath)); check("PDF antigo leva ao novo", r.s === 301 && r.l === doc.url && (await get(doc.url)).s === 200, `${r.s} ${r.l}`); }
+    if (doc) { const r = await get(encodeURI(doc.legacyPath)); check("PDF antigo leva ao novo", r.s === 301 && r.l === doc.url && (await get(doc.url.slice(P0.length))).s === 200, `${r.s} ${r.l}`); }
 
     // Formulário sem JavaScript: envia os campos que vieram na página, como o navegador faz.
     const html = (await get("/ouvidoria")).t;
     const form = new FormData();
     for (const [tag] of html.slice(html.lastIndexOf('<form')).matchAll(/<input type="hidden"[^>]*>/g)) form.set(tag.match(/name="([^"]*)"/)[1].replaceAll("&quot;", '"'), (tag.match(/value="([^"]*)"/)?.[1] ?? "").replaceAll("&quot;", '"'));
     for (const [k, v] of Object.entries({ member: "nao", registration: "", name: "Pessoa de Teste", email: "pessoa@example.com", phone: "", message: "Mensagem de verificação.", consent: "on", website: "" })) form.set(k, v);
-    const sent = await get("/ouvidoria", { method: "POST", headers: { Origin: B }, body: form });
+    const sent = await get("/ouvidoria", { method: "POST", headers: { Origin: new URL(B).origin }, body: form });
     const protocol = sent.t.match(/OUV-\d{4}-[A-Z0-9]{6}/)?.[0];
     check("formulário da ouvidoria devolve protocolo", !!protocol, `${sent.s} ${sent.t.slice(0, 200)}`);
     const msg = JSON.parse((await get(`/api/messages?where[protocol][equals]=${protocol}`, { headers: A })).t).docs[0];

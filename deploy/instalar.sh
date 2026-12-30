@@ -81,6 +81,24 @@ OUVIDORIA_EMAIL=
 
 YOUTUBE_API_KEY=
 YOUTUBE_PLAYLIST_ID=
+
+# Serviços do sócio: copie os valores do .env do site de reservas (docs/deploy-vps.md, Virada do cfcsn.com.br).
+INTERNAL_LARA_API_URL=
+INTERNAL_LARA_API_TOKEN=
+LARA_SIGNATURE_API_TOKEN=
+LARA_MINOR_TERMS_API_TOKEN=
+NEXTAUTH_URL=https://${DOMINIO}
+NEXTAUTH_SECRET=$(openssl rand -hex 32)
+NEXT_PUBLIC_APP_URL=https://${DOMINIO}
+INTERNAL_EREDE_CLIENT_ID=
+INTERNAL_EREDE_SECRET_ID=
+INTERNAL_EREDE_API_URL=
+INTERNAL_EREDE_AUTH_URL=
+WHATSAPP_WEBHOOK_VERIFY_TOKEN=
+WHATSAPP_WEBHOOK_SIGNING_SECRET=
+HAL_WEBHOOK_UPSTREAM=
+HAL_WEBHOOK_HOST=
+NEXT_PUBLIC_REPLAY_MEDIA_MODE=
 CONF
 fi
 
@@ -90,8 +108,12 @@ install -m 644 "$AQUI/site-clube.service" "$AQUI/site-clube-backup.service" "$AQ
 systemctl daemon-reload
 systemctl enable -q site-clube.service
 systemctl enable -q --now site-clube-backup.timer
+# Domínio já atendido neste nginx (cfcsn.com.br, do site de reservas): não cria outro site, que o nginx ignoraria. A virada é manual (docs/deploy-vps.md).
+JA_ATENDE=$(grep -RlE "^[[:space:]]*server_name[^;]*[[:space:]]${DOMINIO//./\\.}([[:space:];])" /etc/nginx/sites-enabled /etc/nginx/conf.d 2>/dev/null | grep -v '/site-clube$' || true)
 # Depois do certbot este arquivo contém o HTTPS: não sobrescrever.
-if [[ ! -f /etc/nginx/sites-available/site-clube ]]; then
+if [[ -n $JA_ATENDE ]]; then
+  echo "AVISO: ${DOMINIO} já é atendido por: ${JA_ATENDE}. Nginx não alterado."
+elif [[ ! -f /etc/nginx/sites-available/site-clube ]]; then
   sed "s/__DOMINIO__/${DOMINIO}/g" "$AQUI/nginx.conf" > /etc/nginx/sites-available/site-clube
   ln -sfn /etc/nginx/sites-available/site-clube /etc/nginx/sites-enabled/site-clube
 fi
@@ -100,7 +122,7 @@ systemctl reload-or-restart nginx
 
 cat <<FIM
 
-Servidor pronto. Falta:
+Servidor pronto. Se o domínio já era atendido por outro site, siga "Virada do cfcsn.com.br" em docs/deploy-vps.md. Senão, falta:
   1. Publicar:  no seu computador, deploy\\enviar.ps1 (docs/deploy-vps.md)
   2. HTTPS:     com o DNS de ${DOMINIO} apontando para cá, sudo certbot --nginx -d ${DOMINIO}
   3. Entrar em https://${DOMINIO}/admin com ${ADMIN_EMAIL}. Senha inicial: sudo grep ADMIN_SENHA ${ENV_FILE}

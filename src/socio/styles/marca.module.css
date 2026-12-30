@@ -1,0 +1,5 @@
+/* Logo do Clube nas telas sem o menu do site: versão clara ou escura conforme o tema. */
+.logoLight, .logoDark { width: auto; height: 36px; }
+.logoDark { display: none; }
+:global(.dark) .logoLight { display: none; }
+:global(.dark) .logoDark { display: block; }

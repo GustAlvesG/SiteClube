@@ -13,6 +13,7 @@ import { Messages, Users } from "./cms/collections/sistema";
 import { HomeHero, SiteSettings } from "./cms/globals";
 import { livePreview } from "./cms/preview";
 import { youtubeId } from "./lib/youtubeId";
+import { comBase, EM_HOMOLOGACAO } from "./socio/utils/base-path";
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, EMAIL_FROM } = process.env;
@@ -42,13 +43,15 @@ export default buildConfig({
   globals: [HomeHero, SiteSettings, BoardTexts],
   graphQL: { disable: true },
   telemetry: false,
+  // Homologação e site no mesmo domínio: com o mesmo nome, entrar no painel de um derrubaria o login do outro.
+  cookiePrefix: EM_HOMOLOGACAO ? "payload-homolog" : "payload",
   upload: { limits: { fileSize: 40 * 1024 * 1024 } },
   i18n: { supportedLanguages: { pt }, fallbackLanguage: "pt" },
   admin: {
     user: "users",
     avatar: "default", // o padrão consultaria o Gravatar, um serviço externo, com o e-mail do usuário
     importMap: { baseDir: dir, importMapFile: path.resolve(dir, "app/(payload)/admin/importMap.js") },
-    meta: { titleSuffix: " · Clube dos Funcionários", icons: [{ rel: "icon", type: "image/svg+xml", url: "/icon.svg" }] },
+    meta: { titleSuffix: " · Clube dos Funcionários", icons: [{ rel: "icon", type: "image/svg+xml", url: comBase("/icon.svg") }] },
     // Aparência: src/app/(payload)/custom.css. Mudou um caminho daqui? `npm run cms:gerar`.
     components: {
       graphics: { Logo: "/cms/admin/Marca#Logo", Icon: "/cms/admin/Marca#Marca" },

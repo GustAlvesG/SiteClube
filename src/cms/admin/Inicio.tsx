@@ -4,6 +4,7 @@ import { Icon } from "@/components/Icon";
 import { upcomingEvents } from "@/lib/cms/where";
 import { formatDateTime } from "@/lib/format";
 import { PREVIEWABLE } from "../preview";
+import { comBase } from "@/socio/utils/base-path";
 
 const ACTIONS = [
   { href: "/admin/collections/news/create", icon: "news", label: "Nova notícia", area: "info" },
@@ -62,7 +63,7 @@ export async function Inicio({ initPageResult }: AdminViewServerProps) {
     <div className="cf-inicio gutter--left gutter--right">
       <header className="cf-hello">
         <h1>Olá{name && `, ${name}`}</h1>
-        <a href="/previa/sair" target="_blank" rel="noopener">Abrir o site <Icon name="external" className="cf-icon cf-icon--small" /></a>
+        <a href={comBase("/previa/sair")} target="_blank" rel="noopener">Abrir o site <Icon name="external" className="cf-icon cf-icon--small" /></a>
       </header>
 
       <nav aria-label="Atalhos">

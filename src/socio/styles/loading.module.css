@@ -1,0 +1,57 @@
+.LoadingScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  background: var(--cor-canvas);
+}
+
+.loadingLogo img {
+  width: min(220px, 60vw);
+  height: auto;
+  object-fit: contain;
+}
+
+.logoDark {
+  display: none;
+}
+
+:global(.dark) .logoLight { display: none; }
+:global(.dark) .logoDark { display: block; }
+
+.loadingContainer {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 32px 0;
+}
+
+.loading {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 4px solid var(--cor-grena-tint);
+  border-top-color: var(--cor-grena);
+  animation: spin .8s linear infinite;
+}
+
+.small {
+  width: 22px;
+  height: 22px;
+  border-width: 3px;
+}
+
+.loadingContainer:has(.small) {
+  padding: 8px 0;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

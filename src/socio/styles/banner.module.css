@@ -1,0 +1,114 @@
+/* Cabeçalho do perfil (/profile). */
+
+.bannerContainer {
+  background: var(--cor-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  border: 1px solid rgb(var(--line) / .6);
+  overflow: hidden;
+}
+
+.bannerImage {
+  aspect-ratio: auto !important;
+  height: 120px;
+}
+
+/* Só o avatar sobe sobre a capa; nome e matrícula ficam abaixo dela. */
+.profileContent {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 0 20px 18px;
+  position: relative;
+  flex-wrap: wrap;
+}
+
+.avatarWrapper {
+  width: 96px;
+  height: 96px;
+  margin-top: -40px;
+  flex: none;
+  border-radius: 999px;
+  border: 4px solid var(--cor-surface);
+  background: rgb(var(--a-perfil));
+  color: rgb(var(--a-perfil-ink));
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-card);
+}
+
+.avatarImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatarInitials {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 30px;
+}
+
+.userInfo {
+  flex: 1;
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 12px;
+}
+
+.userName {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(20px, 3vw, 26px);
+  letter-spacing: -.02em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.userTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--cor-ink-2);
+  font-size: 14px;
+}
+
+.userTitle svg {
+  color: var(--cor-ink-3);
+}
+
+.badge {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--cor-ink);
+}
+
+@media (max-width: 760px) {
+  .bannerImage {
+    height: 88px;
+  }
+
+  .profileContent {
+    padding: 0 16px 16px;
+    gap: 12px;
+  }
+
+  .avatarWrapper {
+    width: 80px;
+    height: 80px;
+    margin-top: -36px;
+  }
+
+  .userInfo {
+    min-width: 0;
+    flex-basis: calc(100% - 92px);
+    padding-top: 8px;
+  }
+
+  .avatarInitials {
+    font-size: 24px;
+  }
+}

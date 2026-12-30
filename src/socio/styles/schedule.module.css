@@ -1,0 +1,327 @@
+/* Grade de horários da quadra (/place) e resumo da seleção. */
+
+.placeContainer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 22px;
+  align-items: start;
+}
+
+.scheduleContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.legendContainer {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.emptyState {
+  border: 1.5px dashed var(--cor-line-strong);
+  border-radius: var(--radius-card);
+  padding: 36px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  color: var(--cor-ink-2);
+}
+
+.emptyState svg {
+  font-size: 24px;
+  color: var(--cor-ink-3);
+}
+
+/* ---------------------------------------------------------------- Horários */
+
+.scheduleList {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.scheduleItem {
+  min-height: 72px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--cor-line-strong);
+  background: var(--cor-surface);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  user-select: none;
+  transition: border-color .15s, box-shadow .15s, background-color .15s;
+}
+
+.timeLabel {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--cor-ink);
+  white-space: nowrap;
+}
+
+.priceLabel {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--cor-ok);
+}
+
+@media (hover: hover) {
+  .scheduleItem:not([aria-disabled='true']):hover {
+    border-color: var(--cor-grena);
+    box-shadow: 0 0 0 3px var(--cor-grena-tint);
+  }
+}
+
+.selected,
+.selected:hover {
+  background: var(--cor-grena);
+  border-color: var(--cor-grena);
+}
+
+.selected .timeLabel,
+.selected .priceLabel {
+  color: #fff;
+}
+
+.inCart {
+  background: var(--cor-warn-soft);
+  border-color: rgb(var(--warn) / .4);
+  cursor: default;
+}
+
+.inCart .priceLabel {
+  color: var(--cor-warn);
+}
+
+.myConfirmed {
+  background: var(--cor-ok-soft);
+  border-color: rgb(var(--ok) / .4);
+  cursor: default;
+}
+
+.myConfirmed .priceLabel {
+  color: var(--cor-ok);
+}
+
+.reservedByOthers {
+  background: var(--cor-subtle);
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+.reservedByOthers .timeLabel {
+  color: var(--cor-ink-3);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.reservedByOthers .priceLabel {
+  color: var(--cor-ink-3);
+}
+
+/* Livre, mas fora da sequência da seleção atual (ou limite atingido). */
+.nonAdjacent {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+/* ------------------------------------------------------ Resumo (desktop) */
+
+.rightColumn {
+  position: sticky;
+  top: calc(var(--header-height) + 20px);
+  background: var(--cor-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  border: 1px solid rgb(var(--line) / .6);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.calendarImageContainer {
+  width: 100%;
+}
+
+.desktopActions {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.asideLabel {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--cor-ink-3);
+}
+
+.selectionList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.selectionList li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--cor-line);
+}
+
+.selectionTime,
+.selectionPrice {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.selectionTime {
+  font-weight: 600;
+}
+
+.selectionEmpty,
+.asideHint {
+  color: var(--cor-ink-2);
+  font-size: 14px;
+}
+
+.asideHint {
+  color: var(--cor-ink-3);
+  font-size: 12.5px;
+}
+
+.subtotal {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding-top: 4px;
+  color: var(--cor-ink-2);
+}
+
+.subtotal strong {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--cor-ink);
+}
+
+.actionButtonsWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.clockWrapper:empty {
+  display: none;
+}
+
+/* --------------------------------------------- Barra de ação (celular/tablet) */
+
+.mobileBottomBar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--bottom-nav-height);
+  z-index: 900;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'clock clock'
+    'summary buttons';
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 16px;
+  background: var(--cor-surface);
+  border-top: 1px solid var(--cor-line);
+  box-shadow: 0 -6px 20px rgb(30 18 21 / .08);
+}
+
+/* Sem a barra inferior de módulos (tablet), a área segura do iPhone fica aqui. */
+@media (min-width: 761px) {
+  .mobileBottomBar {
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.mobileClock {
+  grid-area: clock;
+}
+
+.mobileClock:empty {
+  display: none;
+}
+
+.mobileSummary {
+  grid-area: summary;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.mobileSummary span {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cor-ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mobileSummary strong {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.mobileButtons {
+  grid-area: buttons;
+  display: flex;
+  gap: 8px;
+}
+
+.mobileButtons > div {
+  flex: none;
+}
+
+@media (max-width: 1024px) {
+  .placeContainer {
+    grid-template-columns: minmax(0, 1fr);
+    /* Espaço para a barra de ação fixa não cobrir os últimos horários. */
+    padding-bottom: 130px;
+  }
+}
+
+@media (max-width: 760px) {
+  /* Duas colunas no celular: "08:00 – 09:00" cabe inteiro em cada horário. */
+  .scheduleList {
+    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+    gap: 8px;
+  }
+
+  .scheduleItem {
+    min-height: 64px;
+    padding: 8px 12px;
+  }
+
+  .legendContainer {
+    gap: 6px;
+  }
+}

@@ -1,0 +1,108 @@
+/*
+ * Base dos serviços do sócio (quadras, ingressos, torneios, assinatura…), que vieram do antigo site de reservas.
+ * Os canais de cor (`--grena`, `--ink`…) são os de src/app/(site)/globals.css: um conjunto só para o site inteiro.
+ * Aqui ficam as cores prontas (`--cor-*`) que os módulos CSS usam e os padrões de elemento, valendo só dentro de `.socio`.
+ */
+:root {
+  --cor-canvas: rgb(var(--canvas));
+  --cor-surface: rgb(var(--surface));
+  --cor-subtle: rgb(var(--subtle));
+  --cor-line: rgb(var(--line));
+  --cor-line-strong: rgb(var(--line-strong));
+  --cor-ink: rgb(var(--ink));
+  --cor-ink-2: rgb(var(--ink-2));
+  --cor-ink-3: rgb(var(--ink-3));
+  --cor-grena: rgb(var(--grena));
+  --cor-grena-hover: rgb(var(--grena-hover));
+  --cor-grena-ink: rgb(var(--grena-ink));
+  --cor-grena-tint: rgb(var(--grena-tint));
+  --cor-carmim: rgb(var(--carmim));
+  --cor-star: rgb(var(--star));
+  --cor-ok: rgb(var(--ok));
+  --cor-ok-soft: rgb(var(--ok-soft));
+  --cor-warn: rgb(var(--warn));
+  --cor-warn-soft: rgb(var(--warn-soft));
+  --cor-danger: rgb(var(--danger));
+  --cor-danger-soft: rgb(var(--danger-soft));
+  --cor-on-solid: rgb(var(--on-solid));
+  --cor-viz-1: rgb(var(--viz-1));
+  --cor-viz-2: rgb(var(--viz-2));
+  --cor-viz-3: rgb(var(--viz-3));
+  --cor-viz-4: rgb(var(--viz-4));
+  --cor-viz-5: rgb(var(--viz-5));
+  --cor-viz-6: rgb(var(--viz-6));
+
+  /* "Papel" da assinatura: NÃO troca no tema escuro. O traço vira imagem dentro do PDF, que é branco. */
+  --pad: 255 255 255;
+  --pad-ink: 30 18 21;
+  --cor-pad: rgb(var(--pad));
+  --cor-pad-ink: rgb(var(--pad-ink));
+
+  /* Nomes antigos, ainda usados em estilos inline. */
+  --cor-background: var(--cor-canvas);
+  --cor-foreground: var(--cor-ink);
+  --cor-grena-light: var(--cor-grena);
+  --cor-grena-lighter: var(--cor-grena);
+  --cor-grena-dark: var(--cor-grena-hover);
+  --cor-grena-darker: var(--cor-grena-hover);
+  --cor-grena-darkest: var(--cor-grena-hover);
+  --cor-grena-lightest: var(--cor-subtle);
+  --cor-grena-lightest-hover: var(--cor-subtle);
+  --cor-grena-lightest-active: var(--cor-line);
+  --cor-grena-lightest-focus: var(--cor-line-strong);
+
+  --shadow-card: 0 1px 2px rgb(var(--shadow) / .05), 0 4px 14px rgb(var(--shadow) / .05);
+  --shadow-pop: 0 12px 40px rgb(var(--shadow) / .18), 0 2px 6px rgb(var(--shadow) / .08);
+  --radius-card: 18px;
+  --radius-field: 12px;
+  --page-width: 1200px;
+  --page-narrow: 860px;
+  /* Alturas do cabeçalho e da barra inferior do site (Shell.tsx): barras fixas e colunas presas se apoiam nelas. */
+  --header-height: 65px;
+  --bottom-nav-height: calc(65px + env(safe-area-inset-bottom, 0px));
+
+  --toastify-color-light: var(--cor-surface);
+  --toastify-text-color-light: var(--cor-ink);
+  --toastify-color-info: var(--cor-grena);
+  --toastify-color-success: var(--cor-ok);
+  --toastify-color-warning: var(--cor-warn);
+  --toastify-color-error: var(--cor-danger);
+  --toastify-font-family: var(--font-sans);
+}
+.dark {
+  --shadow-card: 0 1px 2px rgb(0 0 0 / .3), 0 4px 14px rgb(0 0 0 / .25);
+  --shadow-pop: 0 12px 40px rgb(0 0 0 / .55);
+}
+@media (min-width: 1024px) { :root { --bottom-nav-height: 0px; } }
+/* Telas sem o menu do site (src/app/(avulso)). */
+body.avulso { --bottom-nav-height: 0px; }
+
+.socio { font-size: 15px; line-height: 1.5; }
+
+/* O reset do Tailwind apaga tamanho e peso dos títulos, que estas telas esperam do navegador. */
+:where(.socio) :is(h1, h2, h3, h4) { font-size: revert; font-weight: revert; }
+:where(.socio) :is(img, svg, video, canvas) { display: revert; }
+
+:where(.socio) :is(input, select, textarea) {
+  padding: 11px 14px;
+  font-size: 16px; /* 16px evita o zoom automático do iPhone ao focar */
+  color: var(--cor-ink);
+  background-color: var(--cor-surface);
+  border: 1px solid var(--cor-line-strong);
+  width: 100%;
+  border-radius: var(--radius-field);
+  outline: none;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+:where(.socio) :is(input, select, textarea):focus { border-color: var(--cor-grena); box-shadow: 0 0 0 4px var(--cor-grena-tint); }
+:where(.socio) :is(input, textarea)::placeholder { color: var(--cor-ink-3); }
+:where(.socio) :is(input, select, textarea):disabled,
+:where(.socio) input[readonly] { background-color: var(--cor-subtle); color: var(--cor-ink-2); cursor: not-allowed; }
+:where(.socio) input:is([type='checkbox'], [type='radio']) { width: auto; accent-color: var(--cor-grena); }
+:where(.socio) input[type='submit'] { font-weight: 700; }
+
+.Toastify__toast-container { z-index: 99999 !important; }
+.Toastify__toast { border-radius: 14px; border: 1px solid var(--cor-line); box-shadow: var(--shadow-pop); font-weight: 600; }
+@media (max-width: 1023px) {
+  .Toastify__toast-container--bottom-right { bottom: calc(var(--bottom-nav-height) + 8px); }
+}

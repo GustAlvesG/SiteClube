@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { areaVars, type Area } from "@/lib/areas";
+import { comBaseUmaVez } from "@/socio/utils/base-path";
 import { Icon } from "./Icon";
 
 /* ---------- Botões: classes prontas (use em <Link>, <a> ou <button>) ---------- */
@@ -71,7 +72,7 @@ export function Media({
     <div className={`relative w-full overflow-hidden bg-area text-area-ink ${RATIO[ratio]} ${className}`} style={areaVars(area)}>
       {src ? (
         // SVG (desenho de exemplo do mock) não passa pelo otimizador de imagens.
-        <Image src={src} alt={alt} fill sizes={sizes} priority={priority} unoptimized={src.endsWith(".svg")} className="object-cover" style={position ? { objectPosition: position } : undefined} />
+        <Image src={comBaseUmaVez(src)} alt={alt} fill sizes={sizes} priority={priority} unoptimized={src.endsWith(".svg")} className="object-cover" style={position ? { objectPosition: position } : undefined} />
       ) : (
         <div className="absolute inset-0 flex items-center justify-center" role={alt ? "img" : undefined} aria-label={alt || undefined}>
           {/* Padrão de linhas de quadra: textura discreta para o substituto não parecer vazio. */}

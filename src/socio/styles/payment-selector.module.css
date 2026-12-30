@@ -1,0 +1,327 @@
+/*
+ * Formulário de cartão (quadras e reserva social). O cartão desenhado imita o
+ * cartão físico do sócio: as cores por banco (.nubank, .itau…) são as das
+ * marcas dos bancos, não da interface — por isso continuam fixas, nos dois temas.
+ */
+
+.tabsContainer {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--cor-subtle);
+}
+
+.tab {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cor-ink-2);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--cor-ink);
+}
+
+.tabActive {
+  background: var(--cor-surface);
+  color: var(--cor-ink);
+  box-shadow: var(--shadow-card);
+}
+
+/* ------------------------------------------------------------- Cartão */
+
+.cardWrapper {
+  perspective: 1000px;
+  width: 100%;
+  max-width: 360px;
+  aspect-ratio: 1.586;
+  margin: 20px auto;
+}
+
+.cardBody {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transition: transform .6s cubic-bezier(.4, 0, .2, 1);
+  transform-style: preserve-3d;
+}
+
+.cardFlipped {
+  transform: rotateY(180deg);
+}
+
+.cardFront,
+.cardBack {
+  position: absolute;
+  inset: 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  border-radius: 18px;
+  padding: 22px;
+  color: #fff;
+  box-shadow: var(--shadow-pop);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-image: url('../../../public/images/default-card.png');
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+  border: 1px solid rgb(255 255 255 / .1);
+  overflow: hidden;
+}
+
+.cardBack {
+  transform: rotateY(180deg);
+  padding: 0;
+}
+
+.nubank .cardFront, .nubank .cardBack { background: linear-gradient(135deg, #820ad1, #48037a); }
+.inter .cardFront, .inter .cardBack { background: linear-gradient(135deg, #FF7A00, #FF5000); }
+.itau .cardFront, .itau .cardBack { background: linear-gradient(135deg, #ec7000, #104da1); }
+.bradesco .cardFront, .bradesco .cardBack { background: linear-gradient(135deg, #cc092f, #980320); }
+.santander .cardFront, .santander .cardBack { background: linear-gradient(135deg, #ec0000, #a30000); }
+.bb .cardFront, .bb .cardBack { background: linear-gradient(135deg, #f9dd16, #003399); color: #003399; }
+.original .cardFront, .original .cardBack { background: linear-gradient(135deg, #23C55E, #15803d); }
+.neon .cardFront, .neon .cardBack { background: linear-gradient(135deg, #00A3BF, #005F7F); }
+.black .cardFront, .black .cardBack { background: linear-gradient(135deg, #1a1a1a, #000000); border: 1px solid #444; }
+
+.chip {
+  width: 46px;
+  height: 34px;
+  border-radius: 6px;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #e9d39a, #b8954a);
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / .3);
+}
+
+.chip::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1px;
+  height: 100%;
+  background: rgb(0 0 0 / .12);
+}
+
+.contactlessIcon {
+  opacity: .7;
+  transform: rotate(90deg);
+  font-size: 1.3rem;
+}
+
+.bankLogo {
+  font-size: .95rem;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: .04em;
+  opacity: .95;
+  text-transform: uppercase;
+  text-shadow: 0 1px 2px rgb(0 0 0 / .3);
+}
+
+.cardNumber {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(1rem, 4.6vw, 1.3rem);
+  font-weight: 500;
+  letter-spacing: .08em;
+  white-space: nowrap;
+  text-shadow: 0 2px 3px rgb(0 0 0 / .35);
+}
+
+.cardLabels {
+  font-size: .62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  opacity: .8;
+  margin-bottom: 2px;
+}
+
+.cardInfo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.holderName,
+.expiry {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  text-transform: uppercase;
+  text-shadow: 0 1px 2px rgb(0 0 0 / .35);
+}
+
+.holderName {
+  font-size: .85rem;
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.expiry {
+  font-size: .95rem;
+}
+
+.magneticStrip {
+  background: #222;
+  width: 100%;
+  height: 44px;
+  margin-top: 24px;
+}
+
+.cvvContainer {
+  padding: 18px 20px;
+  text-align: right;
+  position: relative;
+}
+
+.cvvStrip {
+  background: repeating-linear-gradient(45deg, #fff, #fff 5px, #f0f0f0 5px, #f0f0f0 10px);
+  color: #333;
+  height: 34px;
+  width: 100%;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 14px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------- Formulário */
+
+.formGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.fullWidth {
+  grid-column: 1 / -1;
+}
+
+.inputLabel {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cor-ink-2);
+}
+
+.input {
+  width: 100%;
+}
+
+.monoInput {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.pixContainer {
+  text-align: center;
+  padding: 32px 20px;
+  border-radius: var(--radius-card);
+  border: 1.5px dashed var(--cor-line-strong);
+  background: var(--cor-canvas);
+  color: var(--cor-ink-2);
+}
+
+.status {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  margin-bottom: 14px;
+  font-size: 14px;
+  color: var(--cor-ink);
+}
+
+.status svg {
+  margin-top: 3px;
+}
+
+.statusOk {
+  background: var(--cor-ok-soft);
+}
+
+.statusOk svg {
+  color: var(--cor-ok);
+}
+
+.statusError {
+  background: var(--cor-danger-soft);
+}
+
+.statusError svg {
+  color: var(--cor-danger);
+}
+
+.secureNote {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--cor-ink-3);
+}
+
+.confirmButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cor-grena);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color .15s;
+}
+
+.confirmButton:hover:not(:disabled) {
+  background: var(--cor-grena-hover);
+}
+
+.confirmButton:disabled {
+  opacity: .6;
+  cursor: progress;
+}
+
+@media (max-width: 480px) {
+  .formGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .cardWrapper {
+    max-width: 320px;
+  }
+
+  .cardFront {
+    padding: 18px;
+  }
+}

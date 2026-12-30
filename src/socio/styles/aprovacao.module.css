@@ -1,0 +1,860 @@
+/*
+ * Área de aprovação de compras (/aprovacao). Casca própria (sem a navegação do
+ * sócio), mesma identidade visual: tokens de globals.css e a cor do módulo
+ * "compras" na marca da área.
+ */
+
+.area {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--cor-canvas);
+  color: var(--cor-ink);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ------------------------------------------------------------ Cabeçalho */
+
+.cabecalho {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  padding-top: env(safe-area-inset-top, 0px);
+  background: rgb(var(--surface) / .94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--cor-line);
+}
+
+.cabecalhoInterno {
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 10px 16px;
+  min-height: var(--header-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.logoImagem {
+  height: 36px;
+  width: auto;
+}
+
+.logoEscuro {
+  display: none;
+}
+
+:global(.dark) .logoClaro { display: none; }
+:global(.dark) .logoEscuro { display: block; }
+
+.marcaTexto {
+  display: inline-flex;
+  flex-direction: column;
+  padding: 4px 12px;
+  border-radius: 12px;
+  background: rgb(var(--a-compras));
+  color: rgb(var(--a-compras-ink));
+  line-height: 1.2;
+}
+
+.marcaTitulo {
+  font-weight: 800;
+  font-size: 13.5px;
+}
+
+.marcaSubtitulo {
+  font-size: 11.5px;
+  font-weight: 600;
+  opacity: .85;
+}
+
+.sessao {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sessaoUsuario {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+  line-height: 1.25;
+}
+
+.sessaoNome {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.sessaoMatricula {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--cor-ink-3);
+}
+
+.botaoSair {
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--cor-line-strong);
+  background: var(--cor-surface);
+  color: var(--cor-ink);
+  font-weight: 700;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.botaoSair:hover {
+  background: var(--cor-subtle);
+}
+
+@media (max-width: 640px) {
+  .logoImagem {
+    height: 28px;
+  }
+
+  .marcaSubtitulo,
+  .sessaoUsuario {
+    display: none;
+  }
+
+  .marcaTexto {
+    padding: 3px 10px;
+  }
+}
+
+/* ---------------------------------------------------------------- Miolo */
+
+.conteudo {
+  width: 100%;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 28px 16px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.tituloPagina {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(22px, 3vw, 30px);
+  letter-spacing: -.02em;
+  line-height: 1.15;
+}
+
+.subtituloPagina {
+  margin-top: -14px;
+  color: var(--cor-ink-2);
+}
+
+.voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  min-height: 40px;
+  font-weight: 700;
+  color: var(--cor-grena-ink);
+}
+
+.voltar:hover {
+  text-decoration: underline;
+}
+
+/* --------------------------------------------------- Estados (vazio, erro) */
+
+.estado {
+  border: 1.5px dashed var(--cor-line-strong);
+  border-radius: var(--radius-card);
+  padding: 36px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.estadoIcone {
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  background: var(--cor-subtle);
+  color: var(--cor-ink-3);
+}
+
+.estadoIconeAtencao {
+  background: var(--cor-warn-soft);
+  color: var(--cor-warn);
+}
+
+.estadoTitulo {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.estadoTexto {
+  color: var(--cor-ink-2);
+  max-width: 56ch;
+}
+
+.textoVazio {
+  color: var(--cor-ink-2);
+}
+
+/* ------------------------------------------------------------- Fila */
+
+.lista {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+}
+
+@media (max-width: 420px) {
+  .lista {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.cartaoOrdem {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  background: var(--cor-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  border: 1px solid rgb(var(--line) / .6);
+  color: inherit;
+  transition: box-shadow .15s, transform .15s;
+}
+
+@media (hover: hover) {
+  .cartaoOrdem:hover {
+    box-shadow: var(--shadow-pop);
+    transform: translateY(-2px);
+  }
+}
+
+.ordemTopo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.ordemTopo > div:last-child {
+  text-align: right;
+  flex: none;
+}
+
+.ordemIdentificacao {
+  min-width: 0;
+}
+
+.ordemNumero {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--cor-ink-3);
+}
+
+.ordemFornecedor {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.ordemValor {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ordemItens {
+  font-size: 12.5px;
+  color: var(--cor-ink-3);
+}
+
+.ordemCampos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px 16px;
+}
+
+.ordemCampos > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.campoRotulo {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--cor-ink-3);
+}
+
+.campoValor {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.ordemRodape {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--cor-line);
+  font-size: 13px;
+  color: var(--cor-ink-2);
+}
+
+.espera {
+  font-weight: 600;
+}
+
+.esperaRelativo {
+  color: var(--cor-ink-3);
+  font-weight: 500;
+}
+
+.indicacao {
+  color: var(--cor-ink-3);
+}
+
+.selo {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--cor-warn-soft);
+  color: var(--cor-warn);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ----------------------------------------------------------- Detalhe */
+
+.detalheTopo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 20px;
+  border-radius: var(--radius-card);
+  background: var(--cor-surface);
+  box-shadow: var(--shadow-card);
+  border: 1px solid rgb(var(--line) / .6);
+}
+
+.detalheTopo > div:first-child {
+  flex: 1;
+  min-width: 220px;
+}
+
+.detalheFornecedor {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(20px, 3vw, 26px);
+  letter-spacing: -.02em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.detalheRazao {
+  color: var(--cor-ink-2);
+  font-size: 14px;
+}
+
+.detalheValor {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(22px, 4vw, 30px);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.bloco {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border-radius: var(--radius-card);
+  background: var(--cor-surface);
+  box-shadow: var(--shadow-card);
+  border: 1px solid rgb(var(--line) / .6);
+  min-width: 0;
+}
+
+.blocoTitulo {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+}
+
+/* Tabela de itens (comparar linhas importa aqui) */
+.tabelaRolagem {
+  overflow-x: auto;
+  border: 1px solid var(--cor-line);
+  border-radius: 14px;
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.tabela th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--cor-ink-3);
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--cor-line);
+  background: var(--cor-canvas);
+  white-space: nowrap;
+}
+
+.tabela td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--cor-line);
+  vertical-align: top;
+}
+
+.tabela tbody tr:hover {
+  background: var(--cor-subtle);
+}
+
+.tabela tfoot td {
+  font-weight: 800;
+  border-bottom: 0;
+  background: var(--cor-canvas);
+}
+
+.colunaNumero {
+  text-align: right !important;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.celulaMaterial {
+  min-width: 220px;
+}
+
+/* No celular, cada item vira um cartão com os rótulos da coluna. */
+@media (max-width: 640px) {
+  .tabelaRolagem {
+    border: 0;
+    overflow: visible;
+  }
+
+  .tabela thead {
+    display: none;
+  }
+
+  .tabela,
+  .tabela tbody,
+  .tabela tfoot {
+    display: block;
+  }
+
+  .tabela tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px 12px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    border: 1px solid var(--cor-line);
+    border-radius: 14px;
+    background: var(--cor-surface);
+  }
+
+  .tabela tbody tr:hover {
+    background: var(--cor-surface);
+  }
+
+  .tabela td {
+    padding: 0;
+    border: 0;
+    text-align: left !important;
+    min-width: 0;
+  }
+
+  .tabela td[data-rotulo]::before {
+    content: attr(data-rotulo);
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--cor-ink-3);
+  }
+
+  .celulaMaterial {
+    grid-column: 1 / -1;
+    min-width: 0;
+    font-weight: 700;
+  }
+
+  .tabela tfoot tr {
+    background: var(--cor-canvas);
+  }
+
+  .tabela tfoot td:empty {
+    display: none;
+  }
+}
+
+/* Andamento */
+.passos {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.passos > li {
+  position: relative;
+  padding: 12px 14px 12px 18px;
+  border-radius: 14px;
+  border: 1px solid var(--cor-line);
+  background: var(--cor-canvas);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  overflow: hidden;
+}
+
+/* Faixa à esquerda + texto: o estado nunca depende só da cor. */
+.passos > li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: var(--cor-line-strong);
+}
+
+.passoAprovado::before { background: var(--cor-ok) !important; }
+.passoReprovado::before { background: var(--cor-danger) !important; }
+.passoPendente::before { background: var(--cor-warn) !important; }
+
+.passoCabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.passoNivel {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--cor-ink-3);
+}
+
+.passoDecisao {
+  display: inline-flex;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--cor-subtle);
+  color: var(--cor-ink-2);
+}
+
+.passoAprovado .passoDecisao { background: var(--cor-ok-soft); color: var(--cor-ok); }
+.passoReprovado .passoDecisao { background: var(--cor-danger-soft); color: var(--cor-danger); }
+.passoPendente .passoDecisao { background: var(--cor-warn-soft); color: var(--cor-warn); }
+
+.passoResponsavel {
+  font-weight: 700;
+}
+
+.passoMeta {
+  font-size: 13px;
+  color: var(--cor-ink-2);
+}
+
+.passoObservacao {
+  margin-top: 4px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--cor-surface);
+  font-size: 13.5px;
+  color: var(--cor-ink-2);
+  white-space: pre-line;
+}
+
+/* ---------------------------------------------------------- Decisão */
+
+.formDecisao {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rotulo {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cor-ink-2);
+}
+
+.textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.contador {
+  align-self: flex-end;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--cor-ink-3);
+}
+
+.acoes {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.botaoPrincipal,
+.botaoSecundario,
+.botaoAprovar,
+.botaoReprovar,
+.botaoCancelar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 24px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background-color .15s, filter .15s;
+}
+
+.botaoPrincipal {
+  background: var(--cor-grena);
+  color: #fff;
+}
+
+.botaoPrincipal:hover:not(:disabled) {
+  background: var(--cor-grena-hover);
+}
+
+.botaoSecundario,
+.botaoCancelar {
+  background: var(--cor-surface);
+  border-color: var(--cor-line-strong);
+  color: var(--cor-ink);
+}
+
+.botaoSecundario:hover:not(:disabled),
+.botaoCancelar:hover:not(:disabled) {
+  background: var(--cor-subtle);
+}
+
+.botaoAprovar {
+  background: var(--cor-ok);
+  color: var(--cor-on-solid);
+}
+
+.botaoAprovar:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.botaoReprovar {
+  background: transparent;
+  border-color: rgb(var(--danger) / .6);
+  color: var(--cor-danger);
+}
+
+.botaoReprovar:hover:not(:disabled) {
+  background: var(--cor-danger-soft);
+}
+
+.botaoPrincipal:disabled,
+.botaoSecundario:disabled,
+.botaoAprovar:disabled,
+.botaoReprovar:disabled,
+.botaoCancelar:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.confirmacao {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--cor-ok-soft);
+}
+
+.confirmacaoReprovar {
+  background: var(--cor-danger-soft);
+}
+
+.confirmacaoTexto strong {
+  font-family: var(--font-mono);
+}
+
+.confirmacaoAviso {
+  font-size: 13.5px;
+  color: var(--cor-ink-2);
+}
+
+.erro {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--cor-danger-soft);
+  color: var(--cor-ink);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.aviso {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--cor-warn-soft);
+  font-size: 14px;
+}
+
+.resultado {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 20px;
+  border-radius: var(--radius-card);
+  border-left: 5px solid var(--cor-line-strong);
+  background: var(--cor-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.resultadoTitulo {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.resultadoTexto {
+  color: var(--cor-ink-2);
+}
+
+.resultadoAprovada { background: var(--cor-ok-soft); border-left-color: var(--cor-ok); }
+.resultadoRegistrada { background: var(--cor-ok-soft); border-left-color: var(--cor-ok); }
+.resultadoReprovada { background: var(--cor-danger-soft); border-left-color: var(--cor-danger); }
+.resultadoAnomala { background: var(--cor-warn-soft); border-left-color: var(--cor-warn); }
+
+/* No celular os botões da decisão ocupam a largura toda. */
+@media (max-width: 640px) {
+  .conteudo {
+    padding: 18px 16px 40px;
+    gap: 16px;
+  }
+
+  .bloco,
+  .detalheTopo,
+  .cartaoOrdem {
+    padding: 16px;
+  }
+
+  .acoes > button {
+    flex: 1 1 100%;
+  }
+}
+
+/* ------------------------------------------------------------- Login */
+
+.paginaLogin {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 32px 16px;
+}
+
+.cartaoLogin {
+  width: 100%;
+  max-width: 420px;
+  padding: 28px;
+  border-radius: 24px;
+  background: var(--cor-surface);
+  box-shadow: var(--shadow-card);
+  border: 1px solid rgb(var(--line) / .6);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.loginTopo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.loginTitulo {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+
+.loginMensagem {
+  color: var(--cor-ink-2);
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.formulario .botaoPrincipal {
+  width: 100%;
+}
+
+.busca {
+  max-width: 520px;
+}

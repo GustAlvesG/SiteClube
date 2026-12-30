@@ -1,0 +1,15 @@
+/*
+ * Casca das telas de sócio: cabeçalho, miolo e rodapé empilhados, com o rodapé
+ * sempre no fim da tela. O miolo de cada tela usa `ui.page` (ui.module.css).
+ */
+.page {
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--cor-canvas);
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+}

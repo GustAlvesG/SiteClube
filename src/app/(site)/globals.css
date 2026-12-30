@@ -25,6 +25,19 @@
   --a-compras: 236 229 219;  --a-compras-ink: 106 79 47;
   --a-cartao: 221 227 240;   --a-cartao-ink: 52 66 106;
   --a-inicio: 246 227 233;   --a-inicio-ink: 138 21 56;
+  /* Módulos do sócio (docs/resumo-modulos/Serviços do sócio.md). */
+  --a-quadras: 217 243 226;   --a-quadras-ink: 23 105 63;
+  --a-social: 255 228 211;    --a-social-ink: 154 67 18;
+  --a-replay: 232 224 255;    --a-replay-ink: 90 45 176;
+  --a-luz: 227 240 192;       --a-luz-ink: 74 101 8;
+  --a-perfil: 221 227 240;    --a-perfil-ink: 52 66 106;
+  --a-torneios: 214 236 246;  --a-torneios-ink: 18 86 122;
+  --a-ingressos: 249 224 240; --a-ingressos-ink: 138 31 110;
+  --a-painel: 212 239 236;    --a-painel-ink: 17 98 92;
+  /* Texto sobre fundo sólido ok/warn/danger (no escuro esses fundos ficam claros). */
+  --on-solid: 255 255 255;
+  /* Séries dos gráficos do painel de números: paleta validada para daltonismo, nesta ordem. */
+  --viz-1: 42 120 214; --viz-2: 235 104 52; --viz-3: 27 175 122; --viz-4: 237 161 0; --viz-5: 232 123 164; --viz-6: 0 131 0;
   --c: var(--a-cartao); --ci: var(--a-cartao-ink);
   color-scheme: light;
 }
@@ -50,6 +63,16 @@
   --a-compras: 46 38 28;   --a-compras-ink: 220 195 160;
   --a-cartao: 30 36 54;    --a-cartao-ink: 170 185 225;
   --a-inicio: 59 21 34;    --a-inicio-ink: 242 140 168;
+  --a-quadras: 18 52 34;   --a-quadras-ink: 127 214 161;
+  --a-social: 60 34 20;    --a-social-ink: 242 163 110;
+  --a-replay: 40 30 72;    --a-replay-ink: 185 164 255;
+  --a-luz: 38 48 13;       --a-luz-ink: 185 214 94;
+  --a-perfil: 28 34 54;    --a-perfil-ink: 169 184 230;
+  --a-torneios: 16 40 54;  --a-torneios-ink: 128 196 232;
+  --a-ingressos: 51 20 42; --a-ingressos-ink: 240 154 211;
+  --a-painel: 15 46 44;    --a-painel-ink: 127 211 202;
+  --on-solid: 18 12 14;
+  --viz-1: 57 135 229; --viz-2: 217 89 38; --viz-3: 25 158 112; --viz-4: 201 133 0; --viz-5: 213 81 129; --viz-6: 0 131 0;
   color-scheme: dark;
 }
 

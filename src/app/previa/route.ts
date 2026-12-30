@@ -3,6 +3,7 @@ import { draftMode } from "next/headers";
 import { redirect } from "next/navigation";
 import { getPayload, type CollectionSlug } from "payload";
 import { publicPath } from "@/lib/publicPath";
+import { comBase } from "@/socio/utils/base-path";
 import { PREVIEWABLE } from "@/cms/preview";
 
 /**
@@ -24,5 +25,5 @@ export async function GET(req: Request) {
   const path = doc && publicPath(collection, doc as { slug?: string | null; section?: string | null });
   if (!path) return new Response("Item não encontrado.", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
   (await draftMode()).enable();
-  redirect(path);
+  redirect(comBase(path)); // em rota (route.ts) o Next não acrescenta o prefixo sozinho
 }

@@ -32,11 +32,13 @@ Rota `/` — `src/app/(site)/page.tsx`. Cor de módulo `inicio`. Revalida a cada
    de modalidades, metade) e as setas ficam sempre visíveis ao lado do contador "1 de 5" (alvos de 44px). O
    carrossel de Destaques também mostra as setas no celular.
 4. Seções, cada uma com `id` e `scroll-mt-12` (80px de `scroll-padding` global + 48px = abaixo do menu):
-   `destaques` (Carousel + acesso rápido; o carrossel é um loop contínuo: da última imagem segue no mesmo sentido
+   `destaques` (Carousel + acesso rápido: Reservar quadra, Ingressos, Horários e turmas, Portal do Sócio; o carrossel é um loop contínuo: da última imagem segue no mesmo sentido
    para a primeira, sem rolar de volta. No Next é o `loop: true` do Embla; **não desligue**), `agenda`, `noticias`, `esportes` (CardRail), `historia` (colagem de
    1942 + anos de Clube; **texto provisório**, confirmar com a comunicação), `fotos`, `videos` (faixa `band-dark`).
 
 ## Cabeçalho na home (`SiteChrome`, `Shell.tsx`)
+- As abas vêm de `PRIMARY` (`src/lib/navigation.ts`): as 4 primeiras também formam a barra inferior do celular; Notícias e Fotos só cabem no cabeçalho a partir de 1280px (antes disso, no menu).
+- O botão da direita é **Entrar** ou, com login de sócio, o primeiro nome (abre o menu em Minha conta). A sacola aparece com horários no carrinho.
 - Com `path === "/"`, ele fica transparente com tokens `.on-photo` enquanto a base de `#hero` estiver abaixo
   dele. Ao rolar, ganha fundo, borda e sombra (transição de 240ms em `.site-header`).
 - O cabeçalho tem 65px (64 + 1px de borda), por isso o topo usa `-mt-[65px]`. Se mudar a altura, ajuste os dois.

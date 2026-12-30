@@ -51,7 +51,8 @@ describe("documentos", () => {
 
 describe("menu e páginas", () => {
   it("página publicada entra no grupo da seção dela", async () => {
-    const [clube, adm] = navGroups(await api.pages());
+    const [servicos, clube, adm] = navGroups(await api.pages());
+    expect(servicos.items.map((i) => i.href)).toEqual(expect.arrayContaining(["/quadras", "/ingressos", "/assinar"]));
     expect(clube.items[0]).toEqual({ label: "História do Clube", href: "/o-clube/historia" });
     expect(adm.items[0].href).toBe("/administracao/poderes-do-clube");
   });

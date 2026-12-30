@@ -19,11 +19,17 @@ npm run typecheck
 npm run build && npm start   # produção (NÃO rode com o `npm run dev` aberto: os dois usam a pasta .next)
 npm run build:check          # build de verificação em .next-check (pode rodar com o dev aberto)
 npm run start:check          # serve o build de verificação em http://localhost:3123
+npm run test:e2e             # assinatura e Termo de Menores no navegador, contra um Lara falso (1ª vez: npx playwright install chromium-headless-shell)
 npm run verificar            # ponta a ponta contra a porta 3123 (VERIFICAR_EMAIL e VERIFICAR_SENHA no ambiente)
 ```
 
 O build lê o banco (a home e as modalidades são geradas nele): `npm run banco` precisa estar aberto. `DATA_MODE=mock` no `.env` troca o
 banco por dados de exemplo, para mexer só em layout.
+
+As duas suítes de `test:e2e` podem rodar ao mesmo tempo, cada uma com suas portas e pasta: `npx playwright test assinatura` e, em outro terminal,
+`E2E_PORTA_SITE=3125 E2E_PORTA_LARA=4011 E2E_PASTA=.next-e2e-2 npx playwright test termo`.
+
+Quadras, ingressos e os outros serviços do sócio precisam das variáveis do Lara (`.env.example`). Sem elas, o resto do site funciona normalmente.
 
 ## Estrutura
 
@@ -44,7 +50,9 @@ banco por dados de exemplo, para mexer só em layout.
 | `src/lib/api/` | **Único acesso a dados das páginas** (só servidor). `index.ts` (objeto `api`), `schemas.ts` (formatos em Zod), `types.ts` (derivados), `mock.ts` + `fixtures/` (`DATA_MODE=mock`). |
 | `src/lib/cms/index.ts` | Leitura do banco no formato de `schemas.ts`, como visitante e com cache. `preview.ts`: pré-visualização de rascunhos, só com sessão do painel. |
 | `src/payload.config.ts`, `src/cms/`, `src/migrations/` | Painel: coleções, topo da home e rodapé, carga inicial, migrações. Ver [painel.md](painel.md). |
-| `src/app/(site)/`, `src/app/(payload)/` | Dois layouts raiz: o do site e o do painel. Os parênteses não entram na URL. |
+| `src/app/(site)/`, `src/app/(avulso)/`, `src/app/(payload)/` | Três layouts raiz: o do site, o das telas sem menu (login, assinatura…) e o do painel. Os parênteses não entram na URL. |
+| `src/socio/`, `src/app/(site)/(servicos)/`, `src/pages/api/`, `src/proxy.ts` | Serviços do sócio (antigo `clubeel`). Ver [resumo-modulos/Serviços do sócio.md](resumo-modulos/Servi%C3%A7os%20do%20s%C3%B3cio.md). |
+| `src/lib/theme.ts` | Script do tema e `viewport`, usados pelos layouts do site. |
 | `src/cms/admin/` | Marca, tela inicial e botão "Ver no site" do painel. |
 | `src/app/previa/`, `src/components/PreviewBar.tsx` | Liga e desliga a pré-visualização; faixa de aviso e atualização a cada gravação. |
 | `src/lib/publicPath.ts` | Endereço no site de cada item do painel. |
@@ -80,10 +88,13 @@ banco por dados de exemplo, para mexer só em layout.
 - **Rota nova:** acrescente o redirect 301 da URL antiga em `next.config.ts` e o item em `navigation.ts`
   (tire o `external`/link legado quando a página nova existir).
 
+- **Endereço interno fora de `<Link>`** (`fetch`, `<a href>`, `<form action>`, imagem de `public/`, `redirect()` em `route.ts`) passa por `comBase`: sem isso, a homologação em `/homolog` abre a
+  produção. Regras e teste em [homologacao.md](homologacao.md#no-código).
+
 ## Estado (30/12/2026)
 
-No código: site completo com painel, banco, institucional, transparência, formulários, redirects, sitemap e scripts da VPS. Falta: publicar na
-VPS; importar notícias, eventos e galerias do site antigo; política de privacidade; vitrine `/design/componentes`, Playwright/axe e CI.
+No código: site completo, unificado com os serviços do sócio, com painel, banco, institucional, transparência, formulários, redirects, sitemap e scripts da VPS. Falta: publicar na
+VPS ([virada](deploy-vps.md#virada-do-cfcsncombr)); importar notícias, eventos e galerias do site antigo; política de privacidade; vitrine `/design/componentes`, Playwright/axe e CI.
 
 ## Problemas conhecidos
 

@@ -1,6 +1,6 @@
 import type { CollectionConfig, Validate } from "payload";
 import { AGES } from "@/lib/api/schemas";
-import { AREAS, type Area } from "@/lib/areas";
+import { AREAS } from "@/lib/areas";
 import { draftAccess, drafts, linkFields, openAccess, refreshHooks, searchField, seeOnSite, slugField } from "../shared";
 
 const group = "Conteúdo do site";
@@ -12,7 +12,7 @@ const afterStart: Validate = (v, { siblingData }) => {
   return !v || !start || new Date(v as string) >= new Date(start) || "O fim precisa ser depois do início.";
 };
 
-const COLORS: Record<Area, string> = {
+const COLORS: Record<(typeof AREAS)[number], string> = {
   inicio: "Grená suave", reservas: "Verde (Esportes)", info: "Azul-esverdeado (Notícias)", externos: "Lilás (Fotos)", freela: "Laranja (Agenda)",
   compras: "Areia (O Clube)", cartao: "Azul-ardósia (Administração)", placar: "Verde-oliva (Projetos CBC)", lara: "Rosa (Contato)", portaria: "Azul (Localização)",
 };

@@ -10,7 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [pages, sports, events, galleries, first] = await Promise.all([api.pages(), api.sports(), api.events(), api.galleries(), api.news()]);
   const rest = await Promise.all(Array.from({ length: first.pages - 1 }, (_, i) => api.news({ page: i + 2 })));
   return [
-    ...["", "/esportes", "/eventos", "/noticias", "/fotos", "/revista", "/duvidas", "/transparencia", "/projetos-cbc", "/contato", "/ouvidoria", "/localizacao"].map((p) => ({ url: SITE_URL + p })),
+    ...["", "/esportes", "/eventos", "/noticias", "/fotos", "/revista", "/duvidas", "/transparencia", "/projetos-cbc", "/contato", "/ouvidoria", "/localizacao", "/ingressos", "/torneios", "/replay"].map((p) => ({ url: SITE_URL + p })),
     ...BOARDS.map((b) => ({ url: SITE_URL + boardHref(b.slug) })),
     ...pages.map((p) => ({ url: SITE_URL + pageHref(p) })),
     ...sports.map((s) => ({ url: `${SITE_URL}/esportes/${s.slug}` })),

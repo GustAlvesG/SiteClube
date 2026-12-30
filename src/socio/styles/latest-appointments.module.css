@@ -1,0 +1,149 @@
+/* Listas de agendamentos do perfil (confirmados e anteriores). */
+
+.latestAppointmentsContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.latestAppointmentsList {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+}
+
+@media (max-width: 420px) {
+  .latestAppointmentsList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.latestAppointmentsItem {
+  display: flex;
+  min-width: 0;
+  background: var(--cor-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  border: 1px solid rgb(var(--line) / .6);
+  overflow: hidden;
+}
+
+.imageContainer {
+  width: 104px !important;
+  flex: none;
+  aspect-ratio: auto !important;
+}
+
+.cardContent {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.latestAppointmentsItemTitle {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.infoRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--cor-ink-2);
+}
+
+.infoRow svg {
+  width: 12px;
+  color: var(--cor-ink-3);
+}
+
+.priceTag {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cor-ink);
+}
+
+.latestAppointmentsEmpty {
+  border: 1.5px dashed var(--cor-line-strong);
+  border-radius: var(--radius-card);
+  padding: 22px 20px;
+  text-align: center;
+  color: var(--cor-ink-2);
+}
+
+.tooltipAlert {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--cor-grena-tint);
+  font-size: 14px;
+}
+
+.tooltipAlert > svg {
+  margin-top: 3px;
+  color: var(--cor-grena-ink);
+}
+
+.tooltipText {
+  min-width: 0;
+}
+
+.loadingSkeleton {
+  height: 110px;
+  border-radius: var(--radius-card);
+  background: linear-gradient(90deg, var(--cor-subtle) 25%, var(--cor-surface) 50%, var(--cor-subtle) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+.showMoreContainer {
+  display: flex;
+  justify-content: center;
+}
+
+.showMoreButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--cor-line-strong);
+  background: var(--cor-surface);
+  color: var(--cor-ink);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.showMoreButton:hover {
+  background: var(--cor-subtle);
+}

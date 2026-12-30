@@ -10,6 +10,7 @@ import { SectionNav } from "@/components/SectionNav";
 import { SectionHeader } from "@/components/ui";
 import { api, orEmpty } from "@/lib/api";
 import { areaVars, SECTION_AREA } from "@/lib/areas";
+import { comBase } from "@/socio/utils/base-path";
 import { clubYears, fillYears, FOUNDED, heroOrderScript } from "@/lib/hero";
 
 export const revalidate = 300;
@@ -46,10 +47,10 @@ export default async function Home() {
 
   // Acesso rápido: o que o sócio faz com mais frequência, ao alcance do polegar.
   const quick = [
-    { label: "Portal do Sócio", href: settings.external.memberPortal, icon: "user", area: SECTION_AREA.inicio, external: true },
+    { label: "Reservar quadra", href: "/quadras", icon: "court", area: SECTION_AREA.quadras },
+    { label: "Ingressos", href: "/ingressos", icon: "ticket", area: SECTION_AREA.ingressos },
     { label: "Horários e turmas", href: "/esportes", icon: "clock", area: SECTION_AREA.esportes },
-    { label: "Ingressos", href: "/eventos", icon: "ticket", area: SECTION_AREA.eventos },
-    { label: "Alugar espaço", href: settings.external.spaces, icon: "building", area: SECTION_AREA.clube, external: true },
+    { label: "Portal do Sócio", href: settings.external.memberPortal, icon: "user", area: SECTION_AREA.inicio, external: true },
   ];
 
   return (
@@ -140,7 +141,7 @@ export default async function Home() {
           <section id="historia" aria-labelledby="h-historia" className="grid scroll-mt-12 items-center gap-6 overflow-hidden rounded-card bg-surface shadow-card md:grid-cols-[1.15fr_1fr]">
             <div className="relative aspect-[16/10] md:aspect-auto md:h-full md:min-h-[360px]">
               <Image
-                src="/images/clube-historia-1942.jpg"
+                src={comBase("/images/clube-historia-1942.jpg")}
                 alt="Colagem de fotos históricas do Clube: salão de festas, trampolim da piscina, desfile esportivo e premiações"
                 fill
                 sizes="(min-width: 768px) 55vw, 100vw"

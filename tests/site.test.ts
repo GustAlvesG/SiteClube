@@ -33,6 +33,9 @@ describe("identidade visual", () => {
     expect(areaVars("nao-existe")).toMatchObject({ "--c": "var(--a-cartao)" });
   });
 
+  // Serviços do sócio: cores por módulo CSS e bandeiras de cartão em hex (docs/resumo-modulos/Serviços do sócio.md).
+  const socio = (f: string) => /[\\/](socio|\(servicos\)|\(avulso\)|pages)[\\/]/.test(f);
+
   const files = (dir: string): string[] =>
     readdirSync(dir).flatMap((f) => {
       const p = path.join(dir, f);
@@ -54,7 +57,7 @@ describe("identidade visual", () => {
 
   it("sem paleta antiga do Tailwind, sem dark: e sem hex fixo nos componentes", () => {
     const src = path.resolve(__dirname, "../src");
-    for (const f of files(src).filter((f) => !f.includes("fixtures") && !f.endsWith("layout.tsx"))) {
+    for (const f of files(src).filter((f) => !socio(f) && !f.includes("fixtures") && !/layout\.tsx$|[\\/]theme\.ts$/.test(f))) {
       const code = readFileSync(f, "utf8");
       expect(code, f).not.toMatch(/\b(?:bg|text|border|from|to|via)-(?:gray|slate|zinc|indigo|red|green|amber|blue|yellow)-\d{2,3}\b/);
       expect(code, f).not.toMatch(/\bdark:/);
