@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.next-check/
+out/
+.env
+.env.local
+*.tsbuildinfo
+next-env.d.ts
+.playwright-mcp/
