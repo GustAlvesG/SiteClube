@@ -7,6 +7,8 @@ import { settings } from "@/lib/api/fixtures/settings";
 import duvidas from "./conteudo/duvidas.json";
 import modalidades from "./conteudo/modalidades.json";
 import paginas from "./conteudo/paginas.json";
+import poderes from "./conteudo/poderes.json";
+import textosPoderes from "./conteudo/poderes-textos.json";
 import { toLexical, type Block } from "./lexical";
 
 /**
@@ -39,6 +41,22 @@ if (await empty("pages")) {
     await payload.create({ collection: "pages", context, data: { title: p.title, slug: p.slug, section: p.section as "o-clube" | "administracao", body: toLexical(p.body as Block[]), _status: "published" } });
   }
   done("páginas", paginas.length);
+}
+if (await empty("people")) {
+  // Retomável: se parar no meio, apague as pessoas no painel e rode de novo.
+  for (const { name, photo, roles } of poderes) {
+    const m = await payload.create({ collection: "media", context, filePath: path.resolve("src/cms/conteudo/poderes", photo), data: { alt: name, focalX: 50, focalY: 20 } });
+    await payload.create({ collection: "people", context, data: { name, photo: m.id, roles: roles as never } });
+  }
+  done("poderes do Clube", poderes.length);
+  // A lista em texto do cadastro Páginas virou este módulo: sai do ar, mas fica guardada como rascunho.
+  const { docs: [old] } = await payload.find({ collection: "pages", where: { slug: { equals: "poderes-do-clube" } }, limit: 1, depth: 0 });
+  if (old) await payload.update({ collection: "pages", id: old.id, context, data: { _status: "draft" } });
+}
+const texts = await payload.findGlobal({ slug: "board-texts" });
+if (!texts.updatedAt) {
+  await payload.updateGlobal({ slug: "board-texts", context, data: Object.fromEntries(Object.entries(textosPoderes).map(([k, v]) => [k, toLexical(v as Block[])])) });
+  done("textos dos poderes", Object.keys(textosPoderes).length);
 }
 if (await empty("faq")) {
   for (const data of duvidas) await payload.create({ collection: "faq", data, context });

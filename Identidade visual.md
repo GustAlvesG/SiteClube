@@ -108,6 +108,11 @@ Os valores do tema escuro estão no bloco `.dark` de `app.css`. Chave desconheci
 `cartao` (`AreaColor::DEFAULT`). Para um módulo novo com cor própria: acrescente os dois tokens
 nos dois temas em `app.css`, a chave em `AreaColor::AREAS` e em `AREAS` do `tailwind.config.js`.
 
+### Luto
+
+Classe `.mourning` (`globals.css`), na foto de pessoa falecida: fita preta com filete branco, igual nos dois temas porque fica sobre a foto.
+Sempre com o texto "In memoriam" ao lado (princípio 7). Foto em preto e branco não serve de sinal: quase todas as antigas já são assim.
+
 ### Forma
 
 | Item | Valor | Classe |

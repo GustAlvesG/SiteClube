@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { AREAS } from "@/lib/areas";
+import { GROUP_KEYS } from "@/lib/boards";
 import { DOC_TYPES, type DocType } from "@/lib/documents";
 
 /**
@@ -132,6 +133,19 @@ export const paginated = <T extends z.ZodTypeAny>(item: T) =>
 // ---------- Institucional ----------
 export const PageSummary = z.object({ slug, title: z.string().min(1), section: z.enum(["o-clube", "administracao"]) });
 export const Page = PageSummary.extend({ image: Img.nullish(), body: z.string() });
+
+// ---------- Poderes do Clube (grupos em src/lib/boards.ts) ----------
+export const PersonRole = z.object({
+  group: z.enum(GROUP_KEYS),
+  role: z.string().nullish(),
+  /** Anos do mandato; só ex-presidentes. */
+  from: z.number().int().nullish(),
+  to: z.number().int().nullish(),
+});
+export const Person = z.object({ id: z.string(), name: z.string().min(1), photo: Img.nullable(), inMemoriam: z.boolean(), roles: z.array(PersonRole) });
+/** HTML por poder (chave = endereço da aba) e o do fim de todas as abas. */
+export const BoardTexts = z.object({ boards: z.record(z.string(), z.string()), footer: z.string() });
+
 export const Faq = z.object({ id: z.string(), question: z.string(), answer: z.string() });
 export const Doc = z.object({
   id: z.string(),

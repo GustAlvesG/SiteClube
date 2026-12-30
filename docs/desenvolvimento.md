@@ -50,6 +50,7 @@ banco por dados de exemplo, para mexer só em layout.
 | `src/lib/publicPath.ts` | Endereço no site de cada item do painel. |
 | `src/lib/fonts.ts` | Fontes, usadas pelo site e pelo painel. |
 | `src/lib/contact.ts` + `src/app/(site)/contato/actions.ts` | Formulários de contato e ouvidoria. |
+| `src/lib/boards.ts`, `src/components/Board.tsx`, `BoardTabs.tsx` | Poderes do Clube: abas e grupos, ordem das pessoas, retratos e linha do tempo. Ver [resumo-modulos/Os poderes do Clube.md](resumo-modulos/Os%20poderes%20do%20Clube.md). |
 | `src/lib/documents.ts` | Tipos, busca e agrupamento dos PDFs. |
 | `deploy/` | Instalação, publicação e backup na VPS. |
 | `src/lib/youtube.ts` | Vídeos da home buscados no YouTube pelo servidor. |

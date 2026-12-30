@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { api } from "@/lib/api";
+import { boardHref, BOARDS } from "@/lib/boards";
 import { pageHref } from "@/lib/navigation";
 import { SITE_URL } from "@/lib/site";
 
@@ -10,6 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const rest = await Promise.all(Array.from({ length: first.pages - 1 }, (_, i) => api.news({ page: i + 2 })));
   return [
     ...["", "/esportes", "/eventos", "/noticias", "/fotos", "/revista", "/duvidas", "/transparencia", "/projetos-cbc", "/contato", "/ouvidoria", "/localizacao"].map((p) => ({ url: SITE_URL + p })),
+    ...BOARDS.map((b) => ({ url: SITE_URL + boardHref(b.slug) })),
     ...pages.map((p) => ({ url: SITE_URL + pageHref(p) })),
     ...sports.map((s) => ({ url: `${SITE_URL}/esportes/${s.slug}` })),
     ...events.map((e) => ({ url: `${SITE_URL}/eventos/${e.slug}` })),

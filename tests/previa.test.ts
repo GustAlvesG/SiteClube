@@ -6,6 +6,9 @@ describe("endereço público de um item do painel", () => {
     expect(publicPath("news", { slug: "a" })).toBe("/noticias/a");
     expect(publicPath("pages", { slug: "historia", section: "o-clube" })).toBe("/o-clube/historia");
     expect(publicPath("highlights", {})).toBe("/");
+    expect(publicPath("people", { roles: [{ group: "subdiretor" }] })).toBe("/administracao/poderes-do-clube/diretoria");
+    expect(publicPath("people", { roles: [{ group: "grande-conselheiro" }] })).toBe("/administracao/poderes-do-clube");
+    expect(publicPath("people", {})).toBeNull();
   });
   it("é nulo sem endereço ou sem página", () => {
     expect(publicPath("events", {})).toBeNull();

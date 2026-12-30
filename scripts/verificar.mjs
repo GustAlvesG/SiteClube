@@ -16,18 +16,18 @@ const J = { "content-type": "application/json" };
 for (let i = 0; ; i++) { try { await fetch(B + "/robots.txt"); break; } catch (e) { if (i > 60) throw e; await new Promise((r) => setTimeout(r, 500)); } }
 
 /* ---------- Páginas públicas ---------- */
-const PAGES = ["/", "/esportes", "/esportes/natacao", "/eventos", "/noticias", "/fotos", "/busca?q=natacao", "/o-clube/historia", "/o-clube/hino", "/administracao/poderes-do-clube", "/transparencia", "/transparencia?tipo=atas", "/projetos-cbc", "/revista", "/duvidas", "/localizacao", "/contato", "/ouvidoria", "/sitemap.xml", "/robots.txt", "/audio/hino.mp3"];
+const PAGES = ["/", "/esportes", "/esportes/natacao", "/eventos", "/noticias", "/fotos", "/busca?q=natacao", "/o-clube/historia", "/o-clube/hino", "/administracao/poderes-do-clube", "/administracao/poderes-do-clube/conselho-deliberativo", "/administracao/poderes-do-clube/diretoria", "/administracao/poderes-do-clube/comissao-fiscal", "/administracao/poderes-do-clube/ex-presidentes", "/administracao/poderes-do-clube/benemeritos", "/transparencia", "/transparencia?tipo=atas", "/projetos-cbc", "/revista", "/duvidas", "/localizacao", "/contato", "/ouvidoria", "/sitemap.xml", "/robots.txt", "/audio/hino.mp3"];
 await Promise.all(PAGES.map(async (p) => { const r = await get(p); check(`abre ${p}`, r.s === 200, r.s); }));
-for (const [from, to] of [["/site/clube/historia", "/o-clube/historia"], ["/site/clube/faq", "/duvidas"], ["/site/noticias/12/teste", "/noticias/teste"], ["/site/administracao/documentos-e-atas", "/transparencia?tipo=atas"], ["/site/contato/ouvidoria", "/ouvidoria"]]) {
+for (const [from, to] of [["/site/clube/historia", "/o-clube/historia"], ["/site/clube/faq", "/duvidas"], ["/site/noticias/12/teste", "/noticias/teste"], ["/site/administracao/documentos-e-atas", "/transparencia?tipo=atas"], ["/site/contato/ouvidoria", "/ouvidoria"], ["/site/administracao/poderes-do-clube", "/administracao/poderes-do-clube"], ["/administracao/poderes-do-clube/grande-conselho", "/administracao/poderes-do-clube"]]) {
   const r = await get(from); check(`endereço antigo ${from}`, r.s === 308 && r.l === to, `${r.s} ${r.l}`);
 }
-for (const p of ["/nao-existe", "/noticias/nao-existe", "/o-clube/nao-existe", "/esportes/nao-existe", "/fotos/nao-existe", "/administracao/historia", "/site/assets/docs/nao-existe.pdf"]) { const r = await get(p); check(`404 em ${p}`, r.s === 404, r.s); }
+for (const p of ["/nao-existe", "/noticias/nao-existe", "/o-clube/nao-existe", "/esportes/nao-existe", "/fotos/nao-existe", "/administracao/historia", "/administracao/poderes-do-clube/nao-existe", "/site/assets/docs/nao-existe.pdf"]) { const r = await get(p); check(`404 em ${p}`, r.s === 404, r.s); }
 const home = await get("/");
 check("cabeçalhos de segurança", home.h.get("x-content-type-options") === "nosniff" && home.h.get("x-frame-options") === "SAMEORIGIN" && !home.h.get("x-powered-by"));
 
 /* ---------- Visitante não entra ---------- */
 for (const c of ["users", "messages"]) check(`visitante não lê ${c}`, (await get(`/api/${c}`)).s === 403);
-for (const c of ["news", "pages", "media", "documents", "users", "messages"]) { const r = await get(`/api/${c}`, { method: "POST", headers: J, body: "{}" }); check(`visitante não grava ${c}`, r.s === 403, r.s); }
+for (const c of ["news", "pages", "people", "media", "documents", "users", "messages"]) { const r = await get(`/api/${c}`, { method: "POST", headers: J, body: "{}" }); check(`visitante não grava ${c}`, r.s === 403, r.s); }
 check("primeiro acesso fechado", (await get("/api/users/first-register", { method: "POST", headers: J, body: JSON.stringify({ name: "x", email: "x@example.com", password: "x12345678901" }) })).s === 403);
 
 /* ---------- Painel ---------- */
@@ -102,6 +102,21 @@ if (login.s === 200) {
     check("destaque respeita o período", (await has("/", "Destaque Atual")) && !(await has("/", "Destaque Vencido")));
     const inst = await create("pages", { title: "Página de Verificação", section: "o-clube", body, _status: "published" });
     check("página nova abre e entra no menu", (await get(`/o-clube/${inst.slug}`)).s === 200 && (await has("/contato", `/o-clube/${inst.slug}`)));
+
+    /* Poderes do Clube: uma pessoa, vários grupos; subdiretor na aba Diretoria; marca de falecimento só em quem tem. */
+    const board = "/administracao/poderes-do-clube";
+    const person = await create("people", { name: "Pessoa de Verificação", photo: media.id, roles: [{ group: "subdiretor", role: "Subdiretor de Verificação" }, { group: "ex-presidente", from: 1941, to: 1943 }] });
+    const dir = (await get(`${board}/diretoria`)).t, ex = (await get(`${board}/ex-presidentes`)).t;
+    check("subdiretor aparece na aba Diretoria", dir.includes("Pessoa de Verificação") && dir.includes("Subdiretor de Verificação"));
+    check("ex-presidente mostra o mandato", ex.includes("Pessoa de Verificação") && ex.includes("1941–1943"));
+    const marks = (t) => t.split('class="block text-sm text-ink-2">In memoriam').length - 1;
+    await patch("people", person.id, { inMemoriam: true });
+    check("marca de falecimento em todos os grupos da pessoa", marks((await get(`${board}/diretoria`)).t) === marks(dir) + 1 && marks((await get(`${board}/ex-presidentes`)).t) === marks(ex) + 1);
+    check("busca encontra a pessoa, sem acento", await has("/busca?q=pessoa+de+verificacao", "Pessoa de Verificação"));
+    for (const [what, roles] of [["ex-presidente sem mandato", [{ group: "ex-presidente" }]], ["mandato ao contrário", [{ group: "ex-presidente", from: 1950, to: 1940 }]], ["pessoa sem grupo", []]]) {
+      const r = await get("/api/people", { method: "POST", headers: A, body: JSON.stringify({ name: "x", roles }) }); check(`recusa ${what}`, r.s === 400, r.s);
+      if (r.s === 201) made.push(["people", JSON.parse(r.t).doc.id]);
+    }
 
     const doc = JSON.parse((await get("/api/documents?limit=1&where[legacyPath][exists]=true")).t).docs[0];
     if (doc) { const r = await get(encodeURI(doc.legacyPath)); check("PDF antigo leva ao novo", r.s === 301 && r.l === doc.url && (await get(doc.url)).s === 200, `${r.s} ${r.l}`); }

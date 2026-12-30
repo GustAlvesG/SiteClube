@@ -1,6 +1,6 @@
 import { categories, events as eventSeeds, galleries as gallerySeeds, highlights, news as newsSeeds, type GallerySeed } from "./fixtures/content";
 import { hero } from "./fixtures/hero";
-import { documents, faq, pages } from "./fixtures/institucional";
+import { boardTexts, documents, faq, pages, people } from "./fixtures/institucional";
 import { settings } from "./fixtures/settings";
 import { sports } from "./fixtures/sports";
 import type { ClubEvent, Gallery, GalleryRef, GallerySummary, News } from "./types";
@@ -27,4 +27,4 @@ const galleries: Gallery[] = gallerySeeds.map((g) => ({
   news: newsSeeds.filter((n) => g.news.includes(n.slug)).map((n) => ({ slug: n.slug, title: n.title, publishedAt: n.publishedAt })),
 }));
 
-export const mock = { hero, highlights, categories, news, events, galleries, sports, settings, pages, faq, documents };
+export const mock = { hero, highlights, categories, news, events, galleries, sports, settings, pages, people, boardTexts, faq, documents };

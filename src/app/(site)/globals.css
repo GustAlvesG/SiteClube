@@ -170,6 +170,12 @@
   color: rgb(var(--ink));
 }
 
+/* Fita de luto no canto da foto (Poderes do Clube). Preta com filete branco nos dois temas: fica sobre a foto. */
+.mourning::after {
+  content: ""; position: absolute; right: -28%; bottom: 9%; width: 90%; height: 11%;
+  background: rgb(0 0 0); outline: 2px solid rgb(255 255 255); transform: rotate(-45deg);
+}
+
 /* Sombra da foto: escurece o topo (legibilidade do cabeçalho) e a base (título). Grená profundo, não preto. */
 .hero-shade {
   background:

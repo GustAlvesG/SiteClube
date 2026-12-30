@@ -20,6 +20,10 @@ Os outros cadastros estão no menu (botão no alto, à esquerda). Tema claro ou 
 | Mudar horários, telefones, endereços | **Rodapé, horários e contatos**. |
 | Mudar foto e título do topo | **Topo da home**. |
 | Publicar balancete, ata, revista | **Documentos (PDF)**. Escolha o tipo e o ano. Tudo ali é público. |
+| Mudar conselheiro, diretor, subdiretor ou ex-presidente | **Poderes (pessoas)**. Cadastre cada pessoa uma vez e, em "Onde participa", acrescente os grupos dela. |
+| Tirar alguém de um grupo | Abra a pessoa e remova só aquela linha de "Onde participa". Se ela saiu de todos, apague a pessoa. |
+| Marcar falecimento | Na pessoa, marque **Pessoa falecida**. A fita de luto e "In memoriam" aparecem em todos os grupos dela. |
+| Mudar as atribuições de um poder | **Poderes (textos das abas)**. |
 | Criar página institucional | **Páginas**. Publicou, entra no menu. |
 | Ler contatos e ouvidoria | **Mensagens recebidas**. Marque a situação; apague quando não precisar mais (LGPD). |
 | Dar acesso a alguém | **Usuários** → Criar novo. Um usuário por pessoa. |
@@ -48,6 +52,13 @@ Os outros cadastros estão no menu (botão no alto, à esquerda). Tema claro ou 
 - **Atualizar o Payload:** confira depois login, tela inicial, lista, edição e prévia, em 360px e nos dois temas. Todos os pacotes `payload` e `@payloadcms/*` na mesma versão; confira antes a versão do Next aceita (`npm view @payloadcms/next peerDependencies`).
 
 ## Conteúdo do site antigo: conferir
+
+- **Poderes do Clube:** 102 pessoas, com foto, lidas da página antiga em 30/12/2026. O Clube precisa:
+  - marcar quem faleceu: o site antigo não informava, e ninguém entrou marcado;
+  - trocar as fotos pequenas (70 a 100 pixels de largura), que ficam borradas nos retratos grandes: Delio de Paiva Amorim, Fause Feres José,
+    Getúlio de Moura Cerqueira, Idelfonso Novaes, Reinaldo Hidalgo Ferreira, Wlader Dutra Miranda, Bruno Carvalho do Amaral e quase todos os
+    ex-presidentes até 2013 (na linha do tempo, em tamanho menor, elas servem).
+  - Texto: "por ser renovado" virou "pode ser renovado"; saiu "Atualmente, compõe a diretoria do clube:", que anunciava a lista.
 
 Lido das páginas públicas em 30/12/2026.
 

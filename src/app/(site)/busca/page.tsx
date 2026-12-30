@@ -4,6 +4,7 @@ import { Icon } from "@/components/Icon";
 import { EmptyState, Page, PageTitle } from "@/components/ui";
 import { DocumentList } from "@/components/Documents";
 import { api } from "@/lib/api";
+import { boardHref, boardOf, groupLabel } from "@/lib/boards";
 import { filterDocs } from "@/lib/documents";
 import { pageHref } from "@/lib/navigation";
 import { normalize } from "@/lib/text";
@@ -17,7 +18,7 @@ export default async function SearchPage({ searchParams }: Props) {
   const q = (await searchParams).q?.trim() ?? "";
   const words = normalize(q).split(/\s+/).filter(Boolean);
   const has = (s: string) => words.every((w) => normalize(s).includes(w));
-  const [sports, news, events, galleries, pages, faq, documents] = await Promise.all([api.sports(), api.news({ q }), api.events(), api.galleries(), api.pages(), api.faq(), api.documents()]);
+  const [sports, news, events, galleries, pages, faq, documents, people] = await Promise.all([api.sports(), api.news({ q }), api.events(), api.galleries(), api.pages(), api.faq(), api.documents(), api.people()]);
   const r = q
     ? {
         sports: sports.filter((s) => has(`${s.name} ${s.summary}`)),
@@ -25,11 +26,13 @@ export default async function SearchPage({ searchParams }: Props) {
         events: events.filter((e) => has(`${e.title} ${e.summary} ${e.place}`)),
         galleries: galleries.filter((g) => has(g.title)),
         pages: pages.filter((p) => has(p.title)),
+        // Uma linha por pessoa, com o primeiro grupo em que ela está.
+        people: people.filter((p) => p.roles.length > 0 && has(`${p.name} ${p.roles.map((x) => `${groupLabel(x.group)} ${x.role ?? ""}`).join(" ")}`)),
         faq: faq.filter((f) => has(`${f.question} ${f.answer}`)),
         documents: filterDocs(documents, { q }),
       }
     : null;
-  const total = r ? r.sports.length + r.news.length + r.events.length + r.galleries.length + r.pages.length + r.faq.length + r.documents.length : 0;
+  const total = r ? r.sports.length + r.news.length + r.events.length + r.galleries.length + r.pages.length + r.people.length + r.faq.length + r.documents.length : 0;
 
   return (
     <Page>
@@ -54,6 +57,16 @@ export default async function SearchPage({ searchParams }: Props) {
               <ul className="divide-y divide-line overflow-hidden rounded-card bg-surface shadow-card">
                 {[...r.pages.map((p) => ({ href: pageHref(p), label: p.title })), ...r.faq.map((f) => ({ href: `/duvidas?q=${encodeURIComponent(f.question)}`, label: f.question }))].map((i) => (
                   <li key={i.href}><Link href={i.href} className="flex min-h-12 items-center justify-between gap-3 px-4 py-3 font-bold hover:bg-subtle">{i.label}<Icon name="chevron-right" className="size-4 shrink-0 text-ink-3" /></Link></li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {r.people.length > 0 && (
+            <section aria-label="Poderes do Clube">
+              <h2 className="mb-3 label-section">Poderes do Clube ({r.people.length})</h2>
+              <ul className="divide-y divide-line overflow-hidden rounded-card bg-surface shadow-card">
+                {r.people.slice(0, 20).map((p) => (
+                  <li key={p.id}><Link href={boardHref(boardOf(p.roles[0].group)!.slug)} className="flex min-h-12 items-center justify-between gap-3 px-4 py-3 hover:bg-subtle"><span><strong className="block">{p.name}</strong><span className="text-sm text-ink-2">{[groupLabel(p.roles[0].group), p.roles[0].role].filter(Boolean).join(": ")}</span></span><Icon name="chevron-right" className="size-4 shrink-0 text-ink-3" /></Link></li>
                 ))}
               </ul>
             </section>

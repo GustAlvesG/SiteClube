@@ -7,7 +7,7 @@ import { publicPath } from "@/lib/publicPath";
 export function VerNoSite() {
   const { id, collectionSlug, globalSlug, hasPublishedDoc, data } = useDocumentInfo();
   const path = publicPath(collectionSlug ?? globalSlug ?? "", data ?? {});
-  const live = globalSlug || (collectionSlug === "faq" ? id : hasPublishedDoc);
+  const live = globalSlug || (collectionSlug === "faq" || collectionSlug === "people" ? id : hasPublishedDoc);
   if (!path || !live) return null;
   if (collectionSlug === "news" && data?.publishedAt && new Date(data.publishedAt) > new Date()) {
     return <span className="cf-scheduled">Agendada: ainda não aparece no site</span>;

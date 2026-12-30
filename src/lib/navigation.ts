@@ -1,5 +1,6 @@
 import type { PageSummary } from "@/lib/api/types";
 import { SECTION_AREA, type Area } from "./areas";
+import { BOARDS_PATH } from "./boards";
 
 /**
  * Menu do site, em um só lugar. Cabeçalho, barra inferior (celular), menu completo e rodapé leem daqui.
@@ -27,6 +28,7 @@ export function navGroups(pages: PageSummary[]): NavGroup[] {
       { label: "Dúvidas frequentes", href: "/duvidas" },
     ] },
     { label: "Administração", area: SECTION_AREA.administracao, icon: "doc", items: [
+      { label: "Os poderes do Clube", href: BOARDS_PATH },
       ...of("administracao"),
       { label: "Transparência", href: "/transparencia" },
       { label: "Documentos e atas", href: "/transparencia?tipo=atas" },

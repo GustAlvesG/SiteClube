@@ -1,0 +1,24 @@
+{
+ "grande_conselho": [
+  ["h3", "Constituição"],
+  ["p", "<strong>Membros natos</strong>"],
+  ["ul", ["20 sócios mais antigos", "Os ex-presidentes do Clube", "Os sócios Beneméritos"]],
+  ["p", "<strong>Membros temporários</strong>"],
+  ["ul", ["O presidente do Clube", "O Presidente do Conselho Deliberativo"]],
+  ["h3", "Principais atribuições"],
+  ["p", "Em grau de recurso, conhecer e julgar decisões do Conselho Deliberativo. Homologar proposta de concessão de títulos de Sócio Benemérito ou Honorário. Ratificar proposta, do Conselho Deliberativo, para destituição de Presidente e/ou Vice-presidente do Clube. Apreciar relatório anual de Diretoria."]
+ ],
+ "conselho_deliberativo": [
+  ["h3", "Constituição"],
+  ["p", "O Conselho Deliberativo será constituído de membros natos e membros temporários, sendo:"],
+  ["p", "<strong>Membros natos:</strong> Os associados Beneméritos, os ex-presidentes do Clube, que tenham exercido, no mínimo, um mandato completo."],
+  ["p", "<strong>Membros temporários:</strong> Os 32 (trinta e dois) membros eleitos entre os associados do Clube; para um mandato de 4 (quatro) anos e renovável, bienalmente, pela metade e o presidente do Clube e do Grande Conselho."]
+ ],
+ "diretoria": [
+  ["h3", "Principais atribuições"],
+  ["p", "O mandato de cada Diretoria é bienal. O cargo de Presidente pode ser renovado por mais dois períodos. O presidente é auxiliado por uma diretoria indicada por ele e aprovada pelo conselho deliberativo. Compete à diretoria exercer os poderes atribuídos a cada pasta conforme estabelecido no Estatuto do Clube."]
+ ],
+ "footer": [
+  ["p", "Veja também o <a href=\"/site/assets/docs/ORGANOGRAMA.PDF\">organograma do Clube</a> (PDF)."]
+ ]
+}

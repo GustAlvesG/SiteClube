@@ -1,6 +1,6 @@
 # Administração
 
-Grupo do menu: páginas (Os poderes do Clube), Transparência, Documentos e atas, Projetos CBC. Cor `cartao` (CBC: `placar`).
+Grupo do menu: Os poderes do Clube ([resumo próprio](Os%20poderes%20do%20Clube.md)), páginas, Transparência, Documentos e atas, Projetos CBC. Cor `cartao` (CBC: `placar`).
 
 - **Páginas** (`/administracao/[slug]`): iguais às de O Clube, com "Parte do menu" = Administração.
 - **Transparência** (`/transparencia?tipo=&ano=&q=`): filtros e busca no servidor. Sem filtro abre em Balancetes; com busca procura em todos os tipos.

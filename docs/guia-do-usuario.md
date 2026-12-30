@@ -27,6 +27,7 @@ Os mesmos itens ficam no topo. O botão **Mais** abre o menu completo à direita
 | Assistir aos vídeos | Início → faixa **Vídeos**. O vídeo só carrega quando você toca nele. |
 | Acessar o Portal do Sócio | Botão grená no topo (computador) ou no Menu (celular). |
 | Ver balancetes, atas e estatuto | Menu → **Transparência**. Escolha o tipo e o ano, ou busque. |
+| Saber quem são os conselheiros, diretores e subdiretores, e os ex-presidentes | Menu → **Os poderes do Clube**. Toque no nome do poder para trocar. Quem já faleceu tem uma fita preta na foto e "In memoriam". |
 | Ver editais e contratos do CBC | Menu → **Projetos CBC**. |
 | Tirar dúvidas sobre carteirinha, mensalidade, visitantes | Menu → **Dúvidas frequentes**. |
 | Falar com o Clube | Menu → **Fale conosco** ou **Ouvidoria**. No fim aparece um número de protocolo: anote. |

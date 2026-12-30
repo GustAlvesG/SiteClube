@@ -75,6 +75,7 @@ export interface Config {
     highlights: Highlight;
     pages: Page;
     faq: Faq;
+    people: Person;
     media: Media;
     documents: Document;
     messages: Message;
@@ -94,6 +95,7 @@ export interface Config {
     highlights: HighlightsSelect<false> | HighlightsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     faq: FaqSelect<false> | FaqSelect<true>;
+    people: PeopleSelect<false> | PeopleSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     documents: DocumentsSelect<false> | DocumentsSelect<true>;
     messages: MessagesSelect<false> | MessagesSelect<true>;
@@ -110,10 +112,12 @@ export interface Config {
   globals: {
     'home-hero': HomeHero;
     'site-settings': SiteSetting;
+    'board-texts': BoardText;
   };
   globalsSelect: {
     'home-hero': HomeHeroSelect<false> | HomeHeroSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    'board-texts': BoardTextsSelect<false> | BoardTextsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -413,6 +417,50 @@ export interface Faq {
   createdAt: string;
 }
 /**
+ * Conselhos, diretoria, subdiretores, Comissão Fiscal, ex-presidentes e beneméritos. Cadastre cada pessoa uma vez só e diga em que grupos ela está.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "people".
+ */
+export interface Person {
+  id: number;
+  name: string;
+  /**
+   * De frente, com o rosto no centro. Sem foto, o site mostra as iniciais.
+   */
+  photo?: (number | null) | Media;
+  /**
+   * Saiu de um grupo? Remova só a linha dele. No site, presidente e vice vêm primeiro e os demais em ordem alfabética.
+   */
+  roles: {
+    group:
+      | 'grande-conselheiro'
+      | 'grande-conselho-nato'
+      | 'grande-conselho-temporario'
+      | 'conselheiro'
+      | 'conselho-nato'
+      | 'diretor'
+      | 'subdiretor'
+      | 'comissao-fiscal'
+      | 'ex-presidente'
+      | 'benemerito';
+    /**
+     * Opcional.
+     */
+    role?: string | null;
+    from?: number | null;
+    to?: number | null;
+    id?: string | null;
+  }[];
+  /**
+   * Mostra a fita de luto e “In memoriam” em todos os grupos da pessoa.
+   */
+  inMemoriam?: boolean | null;
+  searchText?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Transparência, atas, projetos CBC e a revista Informa Clube. Todo documento daqui é público.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -544,6 +592,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'faq';
         value: number | Faq;
+      } | null)
+    | ({
+        relationTo: 'people';
+        value: number | Person;
       } | null)
     | ({
         relationTo: 'media';
@@ -758,6 +810,27 @@ export interface FaqSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "people_select".
+ */
+export interface PeopleSelect<T extends boolean = true> {
+  name?: T;
+  photo?: T;
+  roles?:
+    | T
+    | {
+        group?: T;
+        role?: T;
+        from?: T;
+        to?: T;
+        id?: T;
+      };
+  inMemoriam?: T;
+  searchText?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
@@ -954,6 +1027,122 @@ export interface SiteSetting {
   createdAt?: string | null;
 }
 /**
+ * Atribuições e composição de cada poder. Aparecem abaixo das pessoas; vazio, não aparece nada.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "board-texts".
+ */
+export interface BoardText {
+  id: number;
+  grande_conselho?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  conselho_deliberativo?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  diretoria?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  comissao_fiscal?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  ex_presidentes?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  benemeritos?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  footer?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "home-hero_select".
  */
@@ -1020,6 +1209,22 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         spaces?: T;
         tickets?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "board-texts_select".
+ */
+export interface BoardTextsSelect<T extends boolean = true> {
+  grande_conselho?: T;
+  conselho_deliberativo?: T;
+  diretoria?: T;
+  comissao_fiscal?: T;
+  ex_presidentes?: T;
+  benemeritos?: T;
+  footer?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

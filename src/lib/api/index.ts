@@ -4,7 +4,7 @@ import { normalize } from "@/lib/text";
 import { fetchPlaylist } from "@/lib/youtube";
 import { videos as mockVideos } from "./fixtures/content";
 import { mock } from "./mock";
-import type { ClubEvent, Doc, Faq, Gallery, GallerySummary, Hero, Highlight, News, NewsCategory, NewsSummary, Page, PageSummary, Paginated, Settings, Sport, Video } from "./types";
+import type { BoardTexts, ClubEvent, Doc, Faq, Gallery, GallerySummary, Hero, Highlight, News, NewsCategory, NewsSummary, Page, PageSummary, Paginated, Person, Settings, Sport, Video } from "./types";
 
 export type * from "./types";
 
@@ -77,6 +77,9 @@ export const api = {
     const p = isMock() ? mock.pages.find((x) => x.slug === slug) ?? null : await (await cms()).page(slug);
     return p?.section === section ? p : null;
   },
+  /** Pessoas dos poderes do Clube; agrupe com `members` (src/lib/boards.ts). */
+  people: async (): Promise<Person[]> => (isMock() ? mock.people : (await cms()).people()),
+  boardTexts: async (): Promise<BoardTexts> => (isMock() ? mock.boardTexts : (await cms()).boardTexts()),
   faq: async (): Promise<Faq[]> => (isMock() ? mock.faq : (await cms()).faq()),
   documents: async (): Promise<Doc[]> => sortDocs(isMock() ? mock.documents : await (await cms()).documents()),
 

@@ -8,6 +8,7 @@ import { buildConfig } from "payload";
 import sharp from "sharp";
 import { Documents, Media } from "./cms/collections/arquivos";
 import { Events, Faq, Galleries, Highlights, News, NewsCategories, Pages, Sports } from "./cms/collections/conteudo";
+import { BoardTexts, People } from "./cms/collections/poderes";
 import { Messages, Users } from "./cms/collections/sistema";
 import { HomeHero, SiteSettings } from "./cms/globals";
 import { livePreview } from "./cms/preview";
@@ -37,8 +38,8 @@ export default buildConfig({
     transportOptions: { host: SMTP_HOST, port: Number(SMTP_PORT || 587), secure: SMTP_PORT === "465", auth: SMTP_USER ? { user: SMTP_USER, pass: SMTP_PASS } : undefined },
   }) : undefined,
   sharp,
-  collections: [News, NewsCategories, Events, Galleries, Sports, Highlights, Pages, Faq, Media, Documents, Messages, Users],
-  globals: [HomeHero, SiteSettings],
+  collections: [News, NewsCategories, Events, Galleries, Sports, Highlights, Pages, Faq, People, Media, Documents, Messages, Users],
+  globals: [HomeHero, SiteSettings, BoardTexts],
   graphQL: { disable: true },
   telemetry: false,
   upload: { limits: { fileSize: 40 * 1024 * 1024 } },

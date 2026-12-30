@@ -4,6 +4,8 @@ import { convertLexicalToHTML, type HTMLConvertersFunction } from "@payloadcms/r
 import { unstable_cache } from "next/cache";
 import { getPayload, type Payload, type Where } from "payload";
 import * as S from "@/lib/api/schemas";
+import { BOARDS } from "@/lib/boards";
+import { textField } from "@/cms/collections/poderes";
 import { normalize } from "@/lib/text";
 import { youtubeId } from "@/lib/youtubeId";
 import type * as D from "@/payload-types";
@@ -217,6 +219,21 @@ export const pages = cached("pages", async () => {
 export const page = cached("page", async (slug: string) => {
   const { docs: [p] } = await find({ collection: "pages", where: { slug: { equals: slug } }, limit: 1, depth: 2 });
   return p ? S.Page.parse({ slug: p.slug, title: p.title, section: p.section, image: img(p.image, p.title), body: html(p.body) }) : null;
+});
+
+/* ---------- Poderes do Clube ---------- */
+
+export const people = cached("people", async () => {
+  const r = await find({ collection: "people", sort: "name", pagination: false, depth: 1 });
+  return S.Person.array().parse(r.docs.map((p) => ({
+    id: String(p.id), name: p.name, photo: img(p.photo, p.name), inMemoriam: !!p.inMemoriam,
+    roles: p.roles.map(({ group, role, from, to }) => ({ group, role, from, to })),
+  })));
+});
+export const boardTexts = cached("board-texts", async () => {
+  const t = await (await db()).findGlobal({ ...guest, slug: "board-texts", depth: 1 });
+  const text = t as unknown as Record<string, D.News["body"] | null | undefined>;
+  return S.BoardTexts.parse({ boards: Object.fromEntries(BOARDS.map((b) => [b.slug, html(text[textField(b.slug)])])), footer: html(t.footer) });
 });
 export const faq = cached("faq", async () => {
   const r = await find({ collection: "faq", sort: "_order", pagination: false });
