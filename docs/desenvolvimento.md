@@ -92,3 +92,9 @@ VPS; importar notícias, eventos e galerias do site antigo; política de privaci
   `npm run build:check` / `start:check` (pasta `.next-check`, definida por `NEXT_DIST_DIR` em `next.config.ts`).
 - **Data sem hora aparecia um dia antes (resolvido em 13/11/2026):** `new Date("2026-10-12")` é meia-noite UTC, que
   em Brasília ainda é dia 11. `format.ts` trata data sem hora como meio-dia de Brasília (`toDate`).
+
+## Vulnerabilidades de dependências (30/12/2026)
+
+`npm audit --omit=dev` não aponta mais falha alta. `sanitize-html` foi para 2.19.0, e o `overrides` do `package.json` fixa `happy-dom` (usado pelo editor do painel) e `dompurify` em versões corrigidas; ao atualizar o Payload, veja se o `overrides` ainda é necessário.
+
+Restam 5 avisos moderados, todos da mesma origem: o servidor de desenvolvimento de um `esbuild` antigo, trazido pelo `drizzle-kit` do Payload. Não há correção publicada e o projeto não usa esse servidor. Não rode `npm audit fix --force`: ele volta o editor do Payload para uma versão incompatível.

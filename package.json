@@ -36,7 +36,7 @@
     "payload": "3.97.0",
     "react": "19.2.9",
     "react-dom": "19.2.9",
-    "sanitize-html": "2.18.1",
+    "sanitize-html": "2.19.0",
     "server-only": "0.0.1",
     "sharp": "0.35.6",
     "zod": "4.6.7"
@@ -56,5 +56,11 @@
   },
   "engines": {
     "node": "^24.22.3"
+  },
+  "overrides": {
+    "@lexical/headless": {
+      "happy-dom": "21.0.4"
+    },
+    "dompurify": "3.5.2"
   }
 }
