@@ -1,8 +1,8 @@
 import type { ClubEvent, Highlight, Img, News, NewsCategory, Video } from "../types";
 
 // Títulos e categorias das notícias e galerias: home do site atual em 13/11/2026.
-// Datas, resumos, textos, eventos e vídeos: EXEMPLOS até o backend existir.
-// Formato = contrato de docs/plano-integracao-api.md; as ligações (galerias ↔ eventos/notícias) são montadas em ../mock.ts.
+// Datas, resumos, textos, eventos e vídeos: EXEMPLOS só para testes e layout (DATA_MODE=mock).
+// Formato = src/lib/api/schemas.ts; as ligações (galerias ↔ eventos/notícias) são montadas em ../mock.ts.
 
 export const highlights: Highlight[] = [
   { id: "hifi", kicker: "Ingressos à venda", title: "Hi-Fi especial de fim de ano", description: "Baile no salão nobre da Sede Social, 13 de dezembro.", image: null, link: { href: "/eventos#hi-fi-fim-de-ano", label: "Ver evento" }, color: "freela" },
@@ -40,7 +40,7 @@ export const news: Omit<News, "galleries">[] = [
 const photos = (n: number, t: string): Img[] =>
   Array.from({ length: n }, (_, i) => ({ url: "/images/exemplo/foto.svg", width: 1200, height: 900, alt: `${t}, foto ${i + 1}` }));
 
-/** Galeria como o sistema interno cadastra: no máximo um evento e quaisquer notícias. */
+/** Galeria como o painel cadastra: no máximo um evento e quaisquer notícias. */
 export type GallerySeed = { slug: string; title: string; date: string; cover: Img | null; photos: Img[]; event: string | null; news: string[] };
 
 export const galleries: GallerySeed[] = [

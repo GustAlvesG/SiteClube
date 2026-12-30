@@ -1,21 +1,29 @@
 # Desenvolvimento do site (Next.js)
 
 Guia técnico para quem vai mexer no código. Plano e decisões: [plano-implementacao.md](plano-implementacao.md).
-Integração com o backend (contrato da API, .env, token): [plano-integracao-api.md](plano-integracao-api.md).
+Painel e banco: [painel.md](painel.md). Servidor: [deploy-vps.md](deploy-vps.md).
 Identidade visual: [../Identidade visual.md](../Identidade%20visual.md). Animações: [movimento.md](movimento.md). Resumo de cada módulo: [resumo-modulos/](resumo-modulos/).
 
 ## Rodar
 
+Precisa do Node 24.22.3 ou mais novo da linha 24 (com 24.14 funciona, mas o npm avisa).
+
 ```bash
 npm install
-cp .env.example .env.local   # API_MODE=mock usa as fixtures; http exige API_URL e API_TOKEN
-npm run dev                  # http://localhost:3000
-npm test                     # Vitest
+cp .env.example .env         # preencha PAYLOAD_SECRET e ADMIN_*
+npm run banco                # PostgreSQL local em .banco/ (deixe aberto em um terminal)
+npm run preparar             # migrações + carga inicial (outro terminal)
+npm run dev                  # site em http://localhost:3000, painel em /admin
+npm test                     # Vitest, com fixtures: não precisa de banco
 npm run typecheck
 npm run build && npm start   # produção (NÃO rode com o `npm run dev` aberto: os dois usam a pasta .next)
 npm run build:check          # build de verificação em .next-check (pode rodar com o dev aberto)
 npm run start:check          # serve o build de verificação em http://localhost:3123
+npm run verificar            # ponta a ponta contra a porta 3123 (VERIFICAR_EMAIL e VERIFICAR_SENHA no ambiente)
 ```
+
+O build lê o banco (a home e as modalidades são geradas nele): `npm run banco` precisa estar aberto. `DATA_MODE=mock` no `.env` troca o
+banco por dados de exemplo, para mexer só em layout.
 
 ## Estrutura
 
@@ -33,10 +41,16 @@ npm run start:check          # serve o build de verificação em http://localhos
 | `src/components/Dialogs.tsx` | `VideoList` (player sob clique) e `Lightbox` (fotos). `<dialog>` nativo. |
 | `src/components/Shell.tsx` | `SiteChrome` (cabeçalho, barra inferior, menu), `Logo`, `ThemeToggle`. |
 | `src/components/Footer.tsx` | Rodapé com horários, contato e as duas unidades. |
-| `src/lib/api/` | **Único acesso a dados** (só servidor). `schemas.ts` (contrato em Zod), `types.ts` (derivados), `index.ts` (objeto `api`, cliente com Bearer), `mock.ts` + `fixtures/` (modo mock). |
+| `src/lib/api/` | **Único acesso a dados das páginas** (só servidor). `index.ts` (objeto `api`), `schemas.ts` (formatos em Zod), `types.ts` (derivados), `mock.ts` + `fixtures/` (`DATA_MODE=mock`). |
+| `src/lib/cms/index.ts` | Leitura do banco no formato de `schemas.ts`, como visitante (rascunho nunca sai) e com cache. |
+| `src/payload.config.ts`, `src/cms/`, `src/migrations/` | Painel: coleções, topo da home e rodapé, carga inicial, migrações. Ver [painel.md](painel.md). |
+| `src/app/(site)/`, `src/app/(payload)/` | Dois layouts raiz: o do site e o do painel. Os parênteses não entram na URL. |
+| `src/lib/contact.ts` + `src/app/(site)/contato/actions.ts` | Formulários de contato e ouvidoria. |
+| `src/lib/documents.ts` | Tipos, busca e agrupamento dos PDFs. |
+| `deploy/` | Instalação, publicação e backup na VPS. |
 | `src/lib/youtube.ts` | Vídeos da home buscados no YouTube pelo servidor. |
 | `src/lib/richText.ts` + `src/components/RichText.tsx` | Limpeza e exibição do HTML das notícias (estilo `.rich-text` no CSS). |
-| `src/app/api/revalidate/route.ts` | Aviso de atualização chamado pelo sistema interno. |
+| `src/app/site/[...path]/route.ts` | PDFs do site antigo levam ao documento novo. |
 | `src/lib/navigation.ts` | Menu inteiro. Item novo de menu = uma entrada aqui. |
 | `src/lib/areas.ts` | Chaves de cor de módulo, `SECTION_AREA` e `areaVars()`. |
 | `src/lib/format.ts` | Datas e dinheiro em pt-BR, fim de evento (`eventEnd`), dias das turmas (`classDays`). |
@@ -49,11 +63,9 @@ npm run start:check          # serve o build de verificação em http://localhos
 - **Cor de módulo** só por `style={areaVars("reservas")}` + classes `bg-area`/`text-area-ink`. Nunca monte classe
   com variável. Mapa seção → chave em `SECTION_AREA`.
 - **Carmim só no logo** (`Logo` em `Shell.tsx`).
-- **Dados só por `api`.** Componente não faz `fetch`. Para trocar para o backend: `API_MODE=http`, `API_URL` e
-  `API_TOKEN` no `.env` (ver [plano-integracao-api.md](plano-integracao-api.md)). O token nunca vai ao navegador:
-  `src/lib/api` tem `import "server-only"`.
-- **Contrato mudou?** Mude `schemas.ts`, as fixtures e o plano de integração juntos; o teste de contrato confere.
-- **HTML do cadastro** só entra na página por `RichText` (limpo no servidor). Nunca use `dangerouslySetInnerHTML` com dado da API.
+- **Dados só por `api`.** Componente não faz `fetch` nem chama o Payload. `src/lib/api` e `src/lib/cms` têm `import "server-only"`.
+- **Campo novo:** coleção, leitura (`src/lib/cms`), esquema, fixtures e documentação juntos; depois `cms:gerar` e `cms:migracao`.
+- **HTML do cadastro** só entra na página por `RichText` (limpo no servidor). Nunca use `dangerouslySetInnerHTML` com dado do painel.
 - **Lista paginada busca no servidor** (parâmetros de URL, ex.: `/noticias?q=&categoria=&pagina=`); lista que vem
   inteira filtra na página (ex.: `SportsBrowser`).
 - **Celular primeiro.** Alvos de toque ≥ 44px; barra inferior com as 4 seções mais usadas + Menu; trilhos sem cartão
@@ -63,15 +75,10 @@ npm run start:check          # serve o build de verificação em http://localhos
 - **Rota nova:** acrescente o redirect 301 da URL antiga em `next.config.ts` e o item em `navigation.ts`
   (tire o `external`/link legado quando a página nova existir).
 
-## Estado (13/11/2026)
+## Estado (30/12/2026)
 
-Fase 8, etapas 2 a 6, feitas no modo mock: contrato, cliente com token, `/api/revalidate`, texto formatado,
-ligações galeria ↔ evento/notícias, página do evento, YouTube no servidor. Falta ligar ao backend real.
-
-Fases 0 a 4 do plano feitas com dados mock: fundação, componentes, camada de dados, casca, home, Esportes,
-Notícias, Fotos, Agenda e Busca. Ainda não feitas: fase 5 (institucional), 6 (formulários), 7 (SEO completo,
-sitemap, JSON-LD, lista total de redirects), 8 (ligação com o backend real), vitrine `/design/componentes`, Playwright/axe e CI.
-Os itens de menu dessas fases apontam para o site atual.
+No código: site completo com painel, banco, institucional, transparência, formulários, redirects, sitemap e scripts da VPS. Falta: publicar na
+VPS; importar notícias, eventos e galerias do site antigo; política de privacidade; vitrine `/design/componentes`, Playwright/axe e CI.
 
 ## Problemas conhecidos
 

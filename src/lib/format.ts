@@ -47,3 +47,9 @@ export function classDays(classes: { day: string }[]): string[] {
   const text = classes.map((c) => c.day.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()).join(" ");
   return WEEKDAYS.filter(([k]) => new RegExp(`\\b${k}`).test(text)).map(([, name]) => name);
 }
+
+/** Tamanho de arquivo: "840 KB", "2,4 MB". */
+export const formatSize = (bytes: number) =>
+  bytes < 1_000_000
+    ? `${Math.max(1, Math.round(bytes / 1000))} KB`
+    : `${new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }).format(bytes / 1_000_000)} MB`;

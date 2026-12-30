@@ -41,7 +41,7 @@ describe("identidade visual", () => {
 
   it("movimento: só propriedades baratas, sem loop e com prefers-reduced-motion", () => {
     const src = path.resolve(__dirname, "../src");
-    const css = readFileSync(path.join(src, "app/globals.css"), "utf8");
+    const css = readFileSync(path.join(src, "app/(site)/globals.css"), "utf8");
     expect(css).toMatch(/prefers-reduced-motion:\s*reduce/);
     expect(css).not.toMatch(/animation:[^;]*infinite/);
     expect(css).not.toMatch(/transition(-property)?:[^;]*\b(width|height|top|left|margin|padding)\b/);

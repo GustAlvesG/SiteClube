@@ -1,52 +1,41 @@
+import type { PageSummary } from "@/lib/api/types";
 import { SECTION_AREA, type Area } from "./areas";
 
 /**
- * Menu inteiro do site, em um só lugar. Cabeçalho, barra inferior (celular), menu completo e
- * rodapé leem daqui; o HTML do menu aparece uma vez só (o site atual repetia o menu três vezes).
- * `ready: false` = rota ainda não implementada (fases 5 e 6); o link leva à página antiga.
+ * Menu do site, em um só lugar. Cabeçalho, barra inferior (celular), menu completo e rodapé leem daqui.
+ * As páginas institucionais entram sozinhas: publicou no painel, aparece no grupo da seção dela.
  */
-export type NavItem = { label: string; href: string; ready?: boolean; external?: boolean };
+export type NavItem = { label: string; href: string };
 export type NavGroup = { label: string; area: Area; icon: string; items: NavItem[] };
 
-const LEGACY = "https://www.clubedosfuncionarios.com.br/site";
-
 export const PRIMARY: (NavItem & { icon: string; area: Area })[] = [
-  { label: "Início", href: "/", icon: "home", area: SECTION_AREA.inicio, ready: true },
-  { label: "Esportes", href: "/esportes", icon: "trophy", area: SECTION_AREA.esportes, ready: true },
-  { label: "Agenda", href: "/eventos", icon: "calendar", area: SECTION_AREA.eventos, ready: true },
-  { label: "Notícias", href: "/noticias", icon: "news", area: SECTION_AREA.noticias, ready: true },
-  { label: "Fotos", href: "/fotos", icon: "image", area: SECTION_AREA.fotos, ready: true },
+  { label: "Início", href: "/", icon: "home", area: SECTION_AREA.inicio },
+  { label: "Esportes", href: "/esportes", icon: "trophy", area: SECTION_AREA.esportes },
+  { label: "Agenda", href: "/eventos", icon: "calendar", area: SECTION_AREA.eventos },
+  { label: "Notícias", href: "/noticias", icon: "news", area: SECTION_AREA.noticias },
+  { label: "Fotos", href: "/fotos", icon: "image", area: SECTION_AREA.fotos },
 ];
 
-export const GROUPS: NavGroup[] = [
-  {
-    label: "O Clube", area: SECTION_AREA.clube, icon: "building",
-    items: [
-      { label: "História do Clube", href: `${LEGACY}/clube/historia`, external: true },
-      { label: "Hino do Clube", href: `${LEGACY}/clube/hino`, external: true },
-      { label: "Missão, visão e valores", href: `${LEGACY}/clube/missao-visao-valores`, external: true },
-      { label: "Sede Social", href: `${LEGACY}/clube/sede-social`, external: true },
-      { label: "PET – Praça de Esportes Tabajaras", href: `${LEGACY}/clube/pet`, external: true },
-      { label: "Cine 9 de Abril", href: `${LEGACY}/clube/9-de-abril`, external: true },
-      { label: "Revista Informa Clube", href: `${LEGACY}/clube/revista`, external: true },
-      { label: "Dúvidas frequentes", href: `${LEGACY}/clube/faq`, external: true },
-    ],
-  },
-  {
-    label: "Administração", area: SECTION_AREA.administracao, icon: "doc",
-    items: [
-      { label: "Os poderes do Clube", href: `${LEGACY}/administracao/poderes`, external: true },
-      { label: "Documentos e atas", href: `${LEGACY}/administracao/documentos`, external: true },
-      { label: "Transparência", href: `${LEGACY}/administracao/transparencia`, external: true },
-      { label: "Projetos CBC", href: `${LEGACY}/projetos-cbc`, external: true },
-    ],
-  },
-  {
-    label: "Atendimento", area: SECTION_AREA.contato, icon: "chat",
-    items: [
-      { label: "Fale conosco", href: `${LEGACY}/contato/fale-conosco`, external: true },
-      { label: "Ouvidoria", href: `${LEGACY}/contato/ouvidoria`, external: true },
-      { label: "Localização", href: `${LEGACY}/clube/localizacao`, external: true },
-    ],
-  },
-];
+export const pageHref = (p: PageSummary) => `/${p.section}/${p.slug}`;
+
+export function navGroups(pages: PageSummary[]): NavGroup[] {
+  const of = (section: PageSummary["section"]) => pages.filter((p) => p.section === section).map((p) => ({ label: p.title, href: pageHref(p) }));
+  return [
+    { label: "O Clube", area: SECTION_AREA.clube, icon: "building", items: [
+      ...of("o-clube"),
+      { label: "Revista Informa Clube", href: "/revista" },
+      { label: "Dúvidas frequentes", href: "/duvidas" },
+    ] },
+    { label: "Administração", area: SECTION_AREA.administracao, icon: "doc", items: [
+      ...of("administracao"),
+      { label: "Transparência", href: "/transparencia" },
+      { label: "Documentos e atas", href: "/transparencia?tipo=atas" },
+      { label: "Projetos CBC", href: "/projetos-cbc" },
+    ] },
+    { label: "Atendimento", area: SECTION_AREA.contato, icon: "chat", items: [
+      { label: "Fale conosco", href: "/contato" },
+      { label: "Ouvidoria", href: "/ouvidoria" },
+      { label: "Localização", href: "/localizacao" },
+    ] },
+  ];
+}

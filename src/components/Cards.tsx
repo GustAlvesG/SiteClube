@@ -33,11 +33,13 @@ export function SportCard({ s, compact = false }: { s: Sport; compact?: boolean 
     <Card
       href={`/esportes/${s.slug}`}
       media={<Media src={s.image?.url} position={s.image?.focus} alt="" area={area} icon={s.icon} ratio="short" />}
-      footer={s.ages.map((a) => <Pill key={a}>{a}</Pill>)}
+      footer={s.ages.length > 0 && s.ages.map((a) => <Pill key={a}>{a}</Pill>)}
     >
       <h3 className="font-display text-lg font-semibold tracking-tight group-hover:text-grena-ink">{s.name}</h3>
-      <p className="text-sm text-ink-2">{s.summary}</p>
-      <p className="mt-auto font-mono text-xs text-ink-3">{s.classes.length} turmas · {classDays(s.classes).join(", ")}</p>
+      {s.summary && <p className="text-sm text-ink-2">{s.summary}</p>}
+      {s.classes.length > 0
+        ? <p className="mt-auto font-mono text-xs text-ink-3">{s.classes.length} {s.classes.length === 1 ? "turma" : "turmas"} · {classDays(s.classes).join(", ")}</p>
+        : <p className="mt-auto text-sm font-bold text-grena-ink">Ver horários e valores</p>}
     </Card>
   );
 }

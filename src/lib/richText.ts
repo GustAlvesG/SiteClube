@@ -1,8 +1,8 @@
 import sanitizeHtml, { type Attributes } from "sanitize-html";
 
 /**
- * Limpa o HTML vindo do editor do sistema interno (notícias) antes de ir à tela.
- * Lista do que passa: plano-integracao-api.md, 4.5. Todo o resto é descartado, inclusive
+ * Limpa o HTML gerado pelo editor do painel (notícias e páginas) antes de ir à tela.
+ * Lista do que passa: allowedTags, abaixo. Todo o resto é descartado, inclusive
  * style, class, cores e fontes: o visual segue sempre a identidade do site (.rich-text no CSS).
  * Roda no servidor; o navegador recebe só o HTML já limpo.
  */

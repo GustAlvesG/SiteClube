@@ -2,6 +2,7 @@
   "name": "site-clube",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -9,19 +10,35 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build:check": "cross-env NEXT_DIST_DIR=.next-check next build",
-    "start:check": "cross-env NEXT_DIST_DIR=.next-check next start -p 3123"
+    "start:check": "cross-env NEXT_DIST_DIR=.next-check next start -p 3123",
+    "banco": "node --env-file-if-exists=.env scripts/banco.mjs",
+    "cms:migrar": "payload migrate",
+    "cms:carga": "payload run src/cms/carga.ts",
+    "cms:documentos": "payload run src/cms/importar-documentos.ts --",
+    "cms:gerar": "payload generate:types && payload generate:importmap",
+    "cms:migracao": "payload migrate:create",
+    "verificar": "node --env-file-if-exists=.env scripts/verificar.mjs",
+    "preparar": "npm run cms:migrar && npm run cms:carga"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "5.3.0",
     "@fontsource-variable/jetbrains-mono": "5.3.0",
     "@fontsource-variable/unbounded": "5.3.0",
+    "@payloadcms/db-postgres": "3.97.0",
+    "@payloadcms/email-nodemailer": "3.97.0",
+    "@payloadcms/next": "3.97.0",
+    "@payloadcms/richtext-lexical": "3.97.0",
+    "@payloadcms/translations": "3.97.0",
     "embla-carousel-autoplay": "8.6.0",
     "embla-carousel-react": "8.6.0",
-    "next": "15.5.28",
-    "react": "19.1.1",
-    "react-dom": "19.1.1",
+    "graphql": "16.16.0",
+    "next": "16.5.3",
+    "payload": "3.97.0",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
     "sanitize-html": "2.18.1",
     "server-only": "0.0.1",
+    "sharp": "0.35.6",
     "zod": "4.6.7"
   },
   "devDependencies": {
@@ -31,9 +48,13 @@
     "@types/sanitize-html": "2.16.2",
     "autoprefixer": "10.4.21",
     "cross-env": "7.0.3",
+    "embedded-postgres": "17.12.0-beta.19",
     "postcss": "8.5.6",
     "tailwindcss": "3.4.19",
     "typescript": "5.9.2",
     "vitest": "3.2.4"
+  },
+  "engines": {
+    "node": "^24.22.3"
   }
 }

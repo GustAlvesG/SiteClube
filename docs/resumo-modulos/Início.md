@@ -1,10 +1,10 @@
 # Início (home / landing page)
 
-Rota `/` — `src/app/page.tsx`. Cor de módulo `inicio`. Revalida a cada 5 min (ISR).
+Rota `/` — `src/app/(site)/page.tsx`. Cor de módulo `inicio`. Revalida a cada 5 min (ISR).
 
 ## Estrutura (de cima para baixo)
 1. **Topo com fotos** (`#hero`, tela cheia `min(86svh, 820px)`, sob o cabeçalho transparente): `HeroProvider`
-   (`src/components/HeroSlideshow.tsx`) com os dados de `api.hero()` (cadastro no sistema interno; no mock,
+   (`src/components/HeroSlideshow.tsx`) com os dados de `api.hero()` (cadastro no painel; no mock,
    `fixtures/hero.ts` com as fotos de `public/images/banner`). Cada foto é um `Img` (url, tamanho, `alt`, ponto de
    foco `focus` para o recorte no celular) com legenda e um **texto especial** opcional.
    - **Textos:** chamada, título (`\n` quebra a linha), subtítulo e até 2 botões vêm do cadastro. `{anos}` vira a
@@ -43,11 +43,11 @@ Rota `/` — `src/app/page.tsx`. Cor de módulo `inicio`. Revalida a cada 5 min 
 
 ## Para mexer
 - **Seção nova:** `<section id="x" className="scroll-mt-12">` + uma entrada em `SECTIONS`.
-- **Fotos do topo:** vêm do sistema interno (`GET /home/hero`). No mock, edite `src/lib/api/fixtures/hero.ts` (meça
+- **Fotos do topo:** vêm do painel. No mock, edite `src/lib/api/fixtures/hero.ts` (meça
   `width`/`height` e ajuste `focus` olhando o recorte em 390px de largura). A colagem da História
   (`public/images/clube-historia-1942.jpg`) ainda é a do site antigo, em baixa resolução.
 - **Carrossel:** tipo `Highlight` (`api.highlights()`): texto do cadastro sobre a foto, `image` + `imageMobile`
-  opcional, `link { label, href }`, `color` (chave de módulo). Contrato: `docs/plano-integracao-api.md`, 4.3.
-- **Seção sem dados:** cada seção (e seu item no menu da página) some se a API falhar ou vier vazia (`orEmpty`).
+  opcional, `link { label, href }`, `color` (chave de módulo). Formato: `src/lib/api/schemas.ts`; leitura: `src/lib/cms/index.ts`.
+- **Seção sem dados:** cada seção (e seu item no menu da página) some se a leitura falhar ou vier vazia (`orEmpty`).
   Só o topo e as configurações são essenciais.
 - **Movimento:** ver `docs/movimento.md` (seção Landing).

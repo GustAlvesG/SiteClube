@@ -1,10 +1,11 @@
 import { z } from "zod";
 import { AREAS } from "@/lib/areas";
+import { DOC_TYPES, type DocType } from "@/lib/documents";
 
 /**
- * Contrato com o backend (docs/plano-integracao-api.md, seção 4). Toda resposta da API passa por
- * estes esquemas antes de chegar às páginas; os tipos do front saem daqui (types.ts).
- * Mudou o contrato? Mude aqui, nas fixtures e no plano, juntos.
+ * Formato dos dados que as páginas recebem. O que vem do banco (src/lib/cms) e as fixtures passam por
+ * estes esquemas; os tipos do front saem daqui (types.ts).
+ * Mudou um campo? Mude junto: o cadastro (src/cms), a leitura (src/lib/cms), as fixtures e a documentação.
  */
 
 const isoDateTime = z.string().datetime({ offset: true });
@@ -83,7 +84,7 @@ export const NewsSummary = z.object({
   cover: Img.nullish(),
 });
 export const News = NewsSummary.extend({
-  /** HTML do editor do sistema interno. Sempre passa por src/lib/richText.ts antes de ir à tela. */
+  /** HTML gerado a partir do editor do painel. Sempre passa por src/lib/richText.ts antes de ir à tela. */
   body: z.string(),
   galleries: z.array(GalleryRef),
 });
@@ -99,6 +100,8 @@ export const Sport = z.object({
   /** Nome de ícone de src/components/Icon.tsx; desconhecido desenha um círculo. */
   icon: z.string(),
   image: Img.nullish(),
+  /** Turmas, horários e valores em texto livre (HTML do painel). */
+  details: z.string().nullish(),
   ages: z.array(z.enum(AGES)),
   classes: z.array(SportClass),
   prices: z.array(SportPrice),
@@ -126,6 +129,19 @@ export const Video = z.object({ id: z.string(), title: z.string(), publishedAt: 
 export const paginated = <T extends z.ZodTypeAny>(item: T) =>
   z.object({ items: z.array(item), page: z.number().int().min(1), pages: z.number().int().min(1), total: z.number().int().nonnegative() });
 
-/** Etiquetas de cache que o backend pode enviar em POST /api/revalidate. */
-export const TAGS = ["hero", "highlights", "events", "news", "sports", "galleries", "settings"] as const;
-export type Tag = (typeof TAGS)[number];
+// ---------- Institucional ----------
+export const PageSummary = z.object({ slug, title: z.string().min(1), section: z.enum(["o-clube", "administracao"]) });
+export const Page = PageSummary.extend({ image: Img.nullish(), body: z.string() });
+export const Faq = z.object({ id: z.string(), question: z.string(), answer: z.string() });
+export const Doc = z.object({
+  id: z.string(),
+  title: z.string(),
+  type: z.enum(Object.keys(DOC_TYPES) as [DocType, ...DocType[]]),
+  year: z.number().int().nullish(),
+  month: z.number().int().nullish(),
+  /** Edital, nos Projetos CBC. */
+  group: z.string().nullish(),
+  url,
+  /** Tamanho em bytes. */
+  size: z.number().int().nullish(),
+});

@@ -1,7 +1,7 @@
 import type { Settings } from "../types";
 
 // Extraído do rodapé de www.clubedosfuncionarios.com.br/site/ em 13/11/2026.
-// Com o backend, vem de GET /settings (editável no sistema interno).
+// Também é a carga inicial do banco (src/cms/carga.ts); depois disso, edita-se no painel.
 export const settings: Settings = {
   hours: [
     {

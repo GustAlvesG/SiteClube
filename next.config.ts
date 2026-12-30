@@ -1,8 +1,9 @@
+import { withPayload } from "@payloadcms/next/withPayload";
 import type { NextConfig } from "next";
 
 /**
- * Redirecionamentos 301 das URLs antigas (/site/...). A lista completa entra na fase 7;
- * aqui ficam as que já têm rota nova. Ao criar rota, acrescente o redirect correspondente.
+ * Redirecionamentos 301 do site antigo (/site/...). Ao criar rota que substitui uma antiga, acrescente aqui.
+ * PDFs e o que não estiver nesta lista caem em src/app/site/[...path]/route.ts.
  */
 const legacy: [string, string][] = [
   ["/site", "/"],
@@ -11,24 +12,26 @@ const legacy: [string, string][] = [
   ["/site/esportes/:slug", "/esportes/:slug"],
   ["/site/galerias", "/fotos"],
   ["/site/galerias/:slug*", "/fotos"],
+  ["/site/projetos-cbc", "/projetos-cbc"],
   ["/site/clube/faq", "/duvidas"],
+  ["/site/clube/clube/faq", "/duvidas"],
+  ["/site/clube/informa-clube", "/revista"],
   ["/site/clube/localizacao", "/localizacao"],
+  ["/site/clube/:slug", "/o-clube/:slug"],
+  ["/site/administracao/transparencia", "/transparencia"],
+  ["/site/administracao/documentos-e-atas", "/transparencia?tipo=atas"],
+  ["/site/administracao/:slug", "/administracao/:slug"],
   ["/site/contato/fale-conosco", "/contato"],
+  ["/site/contato/ouvidoria", "/ouvidoria"],
+  ["/site/assets/audio/hino.mp3", "/audio/hino.mp3"],
 ];
 
-/**
- * Hosts liberados para next/image. Os endereços das imagens vêm prontos do backend; aqui entram
- * o host da API_URL, os de IMAGE_HOSTS (separados por vírgula) e as miniaturas do YouTube.
- * Lido no build: mudou o host das imagens, refaça o build.
- */
-const host = (u?: string) => {
-  try { return u ? new URL(u).hostname : null; } catch { return null; }
-};
-const imageHosts = Array.from(new Set([
-  host(process.env.API_URL),
-  ...(process.env.IMAGE_HOSTS ?? "").split(",").map((h) => h.trim()),
-  "i.ytimg.com",
-].filter((h): h is string => !!h)));
+const security = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+];
 
 const config: NextConfig = {
   // NEXT_DIST_DIR permite um build separado (ex.: .next-check) sem apagar o .next de um `npm run dev` aberto.
@@ -37,11 +40,15 @@ const config: NextConfig = {
   poweredByHeader: false,
   images: {
     formats: ["image/avif", "image/webp"],
-    remotePatterns: imageHosts.map((hostname) => ({ protocol: "https" as const, hostname })),
+    // Imagens do painel são do próprio site; de fora, só as miniaturas do YouTube.
+    remotePatterns: [{ protocol: "https", hostname: "i.ytimg.com" }],
+  },
+  async headers() {
+    return [{ source: "/:path*", headers: security }];
   },
   async redirects() {
     return legacy.map(([source, destination]) => ({ source, destination, permanent: true }));
   },
 };
 
-export default config;
+export default withPayload(config);

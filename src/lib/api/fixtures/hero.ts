@@ -1,7 +1,7 @@
 import type { Hero } from "../types";
 
 // Topo da home no modo mock: fotos de public/images/banner e os textos que o site já usava.
-// Com o backend, vem de GET /home/hero (cadastro no sistema interno).
+// Também é a carga inicial do banco (src/cms/carga.ts); depois disso, edita-se no painel.
 export const hero: Hero = {
   eyebrow: "Volta Redonda · desde 1942",
   title: "Clube dos\nFuncionários",

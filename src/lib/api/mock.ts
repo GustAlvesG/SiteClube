@@ -1,13 +1,14 @@
 import { categories, events as eventSeeds, galleries as gallerySeeds, highlights, news as newsSeeds, type GallerySeed } from "./fixtures/content";
 import { hero } from "./fixtures/hero";
+import { documents, faq, pages } from "./fixtures/institucional";
 import { settings } from "./fixtures/settings";
 import { sports } from "./fixtures/sports";
 import type { ClubEvent, Gallery, GalleryRef, GallerySummary, News } from "./types";
 
 /**
- * Monta as fixtures no formato exato que o backend devolve, inclusive as ligações:
+ * Monta as fixtures no formato exato que a leitura do banco devolve, inclusive as ligações:
  * a galeria guarda o evento e as notícias; evento e notícia recebem a galeria de volta.
- * O backend deve fazer o mesmo (plano-integracao-api.md, 4.7).
+ * src/lib/cms faz o mesmo com os dados reais.
  */
 const galleryRef = (g: GallerySeed): GalleryRef => ({ slug: g.slug, title: g.title, date: g.date, cover: g.cover, photoCount: g.photos.length });
 
@@ -26,4 +27,4 @@ const galleries: Gallery[] = gallerySeeds.map((g) => ({
   news: newsSeeds.filter((n) => g.news.includes(n.slug)).map((n) => ({ slug: n.slug, title: n.title, publishedAt: n.publishedAt })),
 }));
 
-export const mock = { hero, highlights, categories, news, events, galleries, sports, settings };
+export const mock = { hero, highlights, categories, news, events, galleries, sports, settings, pages, faq, documents };

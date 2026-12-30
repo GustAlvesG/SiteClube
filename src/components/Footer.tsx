@@ -1,9 +1,12 @@
 import Link from "next/link";
 import type { Settings } from "@/lib/api/types";
-import { GROUPS, PRIMARY } from "@/lib/navigation";
+import { PRIMARY, type NavGroup } from "@/lib/navigation";
 import { Icon } from "./Icon";
 
-export function Footer({ settings }: { settings: Settings }) {
+/** Do menu completo, o que se repete no rodapé. */
+const FOOTER = ["/o-clube/historia", "/duvidas", "/transparencia", "/projetos-cbc", "/contato", "/ouvidoria", "/localizacao"];
+
+export function Footer({ settings, groups }: { settings: Settings; groups: NavGroup[] }) {
   return (
     <footer className="border-t border-line bg-surface pb-24 lg:pb-0">
       <div className="mx-auto grid max-w-page gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-4">
@@ -22,11 +25,11 @@ export function Footer({ settings }: { settings: Settings }) {
         </section>
         <section aria-labelledby="f-contato">
           <h2 id="f-contato" className="label-section mb-3">Contato</h2>
-          <ul className="space-y-2 text-sm">
+          <ul className="text-sm">
             {settings.phones.map((p) => (
-              <li key={p}><a href={`tel:${p.replace(/\D/g, "")}`} className="inline-flex min-h-8 items-center gap-2 font-mono hover:text-grena-ink"><Icon name="phone" className="size-4 text-ink-3" />{p}</a></li>
+              <li key={p}><a href={`tel:${p.replace(/\D/g, "")}`} className="inline-flex min-h-11 items-center gap-2 font-mono hover:text-grena-ink"><Icon name="phone" className="size-4 text-ink-3" />{p}</a></li>
             ))}
-            <li><a href={`mailto:${settings.email}`} className="inline-flex min-h-8 items-center gap-2 break-all hover:text-grena-ink"><Icon name="mail" className="size-4 shrink-0 text-ink-3" />{settings.email}</a></li>
+            <li><a href={`mailto:${settings.email}`} className="inline-flex min-h-11 items-center gap-2 break-all hover:text-grena-ink"><Icon name="mail" className="size-4 shrink-0 text-ink-3" />{settings.email}</a></li>
           </ul>
           <ul className="mt-4 flex gap-2">
             {settings.social.map((s) => (
@@ -37,8 +40,8 @@ export function Footer({ settings }: { settings: Settings }) {
         <nav aria-label="Mapa do site">
           <h2 className="label-section mb-3">Navegue</h2>
           <ul className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
-            {PRIMARY.map((i) => <li key={i.href}><Link href={i.href} className="inline-flex min-h-8 items-center hover:text-grena-ink">{i.label}</Link></li>)}
-            {GROUPS.flatMap((g) => g.items.slice(0, 2)).map((i) => <li key={i.href}><a href={i.href} className="inline-flex min-h-8 items-center hover:text-grena-ink">{i.label}</a></li>)}
+            {PRIMARY.map((i) => <li key={i.href}><Link href={i.href} className="inline-flex min-h-11 items-center hover:text-grena-ink">{i.label}</Link></li>)}
+            {groups.flatMap((g) => g.items.filter((i) => FOOTER.includes(i.href))).map((i) => <li key={i.href}><Link href={i.href} className="inline-flex min-h-11 items-center hover:text-grena-ink">{i.label}</Link></li>)}
           </ul>
         </nav>
       </div>

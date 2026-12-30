@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { areaVars } from "@/lib/areas";
-import { GROUPS, PRIMARY } from "@/lib/navigation";
+import { PRIMARY, type NavGroup } from "@/lib/navigation";
 import { Icon, IconSwap } from "./Icon";
 
 const isActive = (path: string, href: string) => (href === "/" ? path === "/" : path.startsWith(href));
@@ -49,7 +49,7 @@ export function ThemeToggle() {
 }
 
 /* ---------- Menu completo: <dialog> (gaveta de baixo no celular, painel lateral no computador) ---------- */
-function MenuSheet({ open, onClose, links }: { open: boolean; onClose: () => void; links: { memberPortal: string; spaces: string } }) {
+function MenuSheet({ open, onClose, links, groups }: { open: boolean; onClose: () => void; groups: NavGroup[]; links: { memberPortal: string; spaces: string } }) {
   const ref = useRef<HTMLDialogElement>(null);
   const path = usePathname();
   useEffect(() => {
@@ -104,7 +104,7 @@ function MenuSheet({ open, onClose, links }: { open: boolean; onClose: () => voi
           </ul>
         </nav>
 
-        {GROUPS.map((g) => (
+        {groups.map((g) => (
           <section key={g.label} style={areaVars(g.area)}>
             <h2 className="mb-1 flex items-center gap-2 px-2 label-section">
               <span className="flex size-6 items-center justify-center rounded-lg bg-area text-area-ink"><Icon name={g.icon} className="size-3.5" /></span>
@@ -113,10 +113,10 @@ function MenuSheet({ open, onClose, links }: { open: boolean; onClose: () => voi
             <ul>
               {g.items.map((i) => (
                 <li key={i.href}>
-                  <a href={i.href} className="flex min-h-12 items-center justify-between rounded-xl px-2 hover:bg-subtle">
+                  <Link href={i.href} onClick={onClose} className="flex min-h-12 items-center justify-between rounded-xl px-2 hover:bg-subtle">
                     {i.label}
                     <Icon name="chevron-right" className="size-4 text-ink-3" />
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -128,7 +128,7 @@ function MenuSheet({ open, onClose, links }: { open: boolean; onClose: () => voi
 }
 
 /* ---------- Cabeçalho + barra inferior ---------- */
-export function SiteChrome({ links }: { links: { memberPortal: string; spaces: string } }) {
+export function SiteChrome({ links, groups }: { groups: NavGroup[]; links: { memberPortal: string; spaces: string } }) {
   const path = usePathname();
   const [menu, setMenu] = useState(false);
   const close = useCallback(() => setMenu(false), []);
@@ -216,7 +216,7 @@ export function SiteChrome({ links }: { links: { memberPortal: string; spaces: s
         </ul>
       </nav>
 
-      <MenuSheet open={menu} onClose={close} links={links} />
+      <MenuSheet open={menu} onClose={close} links={links} groups={groups} />
     </>
   );
 }

@@ -1,0 +1,9 @@
+[Unit]
+Description=Backup do site do Clube
+After=postgresql.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/site-clube/bin/backup.sh
+Nice=10
+IOSchedulingClass=idle

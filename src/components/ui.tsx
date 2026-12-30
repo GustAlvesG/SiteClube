@@ -147,7 +147,7 @@ export function FilterChips({ items, label }: { items: { label: string; href: st
           href={i.href}
           aria-current={i.active ? "true" : undefined}
           scroll={false}
-          className={`press inline-flex min-h-10 shrink-0 items-center rounded-full border px-4 text-sm font-bold ${
+          className={`press inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm font-bold ${
             i.active ? "border-grena bg-grena text-white" : "border-line-strong bg-surface text-ink-2 hover:bg-subtle"
           }`}
         >

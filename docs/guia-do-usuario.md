@@ -26,6 +26,11 @@ Os mesmos itens ficam no topo. O botão **Mais** abre o menu completo à direita
 | Ver detalhes de um evento | **Agenda** → toque no nome do evento. |
 | Assistir aos vídeos | Início → faixa **Vídeos**. O vídeo só carrega quando você toca nele. |
 | Acessar o Portal do Sócio | Botão grená no topo (computador) ou no Menu (celular). |
+| Ver balancetes, atas e estatuto | Menu → **Transparência**. Escolha o tipo e o ano, ou busque. |
+| Ver editais e contratos do CBC | Menu → **Projetos CBC**. |
+| Tirar dúvidas sobre carteirinha, mensalidade, visitantes | Menu → **Dúvidas frequentes**. |
+| Falar com o Clube | Menu → **Fale conosco** ou **Ouvidoria**. No fim aparece um número de protocolo: anote. |
+| Endereços e mapa | Menu → **Localização**. |
 | Procurar qualquer coisa | Lupa no topo, ou **Buscar** no Menu. |
 
 ## Tema escuro
@@ -44,6 +49,4 @@ para o lado do gesto. Se o aparelho estiver com "reduzir movimento" ligado, o si
 
 ## Quem atualiza o conteúdo
 
-Fotos e textos do topo, destaques, eventos, notícias, modalidades, galerias e os dados do rodapé são cadastrados
-no sistema interno do Clube. O site mostra a mudança em poucos segundos depois de salvar; no pior caso, em até
-5 minutos (modalidades e rodapé, até 1 hora).
+A equipe do Clube, no painel `/admin`. O passo a passo está em [painel.md](painel.md). A mudança aparece no site assim que é publicada.

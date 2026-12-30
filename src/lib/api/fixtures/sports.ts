@@ -1,7 +1,7 @@
 import type { Sport, SportClass, SportPrice } from "../types";
 
 // As 21 modalidades do menu atual. Turmas e valores são EXEMPLOS gerados de forma determinística
-// até o backend (GET /sports, cadastro no sistema interno) existir; não publique estes números.
+// e servem só a DATA_MODE=mock. A carga inicial do banco usa apenas nome, descrição, ícone e idades.
 type Seed = [slug: string, name: string, icon: string, summary: string, ages: Sport["ages"], place: string, base: number];
 
 const seeds: Seed[] = [

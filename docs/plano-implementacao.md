@@ -1,5 +1,14 @@
 # Plano de implementação — novo site do Clube dos Funcionários
 
+> **Atualização de 30/12/2026.** A API do sistema interno foi descartada. O site virou fullstack: Payload CMS em `/admin` + PostgreSQL,
+> na VPS do Clube (Ubuntu 24). As fases 5 (institucional), 6 (formulários), 7 (redirects, sitemap, JSON-LD) e 8 (dados reais, agora do
+> banco próprio) estão no código. O que segue abaixo sobre "backend separado" e contrato de API é histórico. Falta:
+> - instalar na VPS e publicar ([deploy-vps.md](deploy-vps.md));
+> - importar notícias, eventos e galerias, quando houver acesso ao banco e aos arquivos do site antigo;
+> - política de privacidade, Playwright/axe automatizados e medição de Lighthouse.
+>
+> Decisões: todos os usuários do painel editam tudo; notícia não passa por aprovação.
+
 Status: **em implementação** (13/11/2026). Next.js confirmado (não PHP). Fases 0–4 feitas com dados mock;
 detalhes em [desenvolvimento.md](desenvolvimento.md) e [resumo-modulos/](resumo-modulos/).
 Prévia visual do plano: artefato "Novo site do Clube" (link no histórico da conversa).
@@ -142,7 +151,7 @@ regras (grená é ação, carmim só no logo, estado em texto), com estas varia�
 
 ## 4. Contrato preliminar com o backend (rascunho)
 
-Substituído em 13/11/2026 pelo contrato de [plano-integracao-api.md](plano-integracao-api.md), que vale a partir de agora. Este rascunho fica só como histórico.
+Substituído em 13/11/2026 pelo contrato de [plano-integracao-api.md](historico-plano-integracao-api.md), que vale a partir de agora. Este rascunho fica só como histórico.
 
 ```
 GET  /banners                      destaques: imagem computador (2,5:1) e celular (4:5), alt, link, período, ordem
@@ -176,7 +185,7 @@ POST /ombudsman                    ouvidoria (protocolo na resposta)
 7. **SEO e migração** — redirects 301 de todas as URLs antigas, sitemap, robots, Open Graph,
    JSON-LD (`SportsClub`), metas de Lighthouse ≥ 90 e WCAG 2.2 AA.
 8. **Integração com o backend real** — troca do adaptador, testes de contrato, deploy. Detalhada em
-   [plano-integracao-api.md](plano-integracao-api.md): conteúdo editado só no sistema interno, site só lê
+   [plano-integracao-api.md](historico-plano-integracao-api.md): conteúdo editado só no sistema interno, site só lê
    com Token Bearer de serviço, vídeos buscados no YouTube pelo próprio servidor do Next.
 
 Cada módulo entregue ganha seu resumo em `docs/resumo-modulos/<Nome no menu>.md`.

@@ -1,0 +1,7 @@
+/* Ajustes do painel. No celular, botões com altura mínima de toque de 44px (os do Payload têm 24 a 32px). */
+@media (max-width: 1024px) {
+  .btn:not(.btn--style-none):not(.btn--style-icon-label),
+  .array-field__add-row,
+  .popup-button,
+  .pill-button { min-height: 44px; }
+}

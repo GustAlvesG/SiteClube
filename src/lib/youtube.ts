@@ -4,7 +4,7 @@ import type { Video } from "@/lib/api/types";
 
 /**
  * Vídeos da faixa da home, buscados pelo servidor do site na YouTube Data API v3
- * (plano-integracao-api.md, seção 5). A chave fica só no .env do servidor.
+ * A chave fica só no .env do servidor.
  * - Sem YOUTUBE_API_KEY ou YOUTUBE_PLAYLIST_ID: devolve null (a camada de dados decide o que mostrar).
  * - Cache de 1 hora (etiqueta "videos"): ~24 unidades de cota por dia.
  * - Erro do YouTube: devolve null e registra no log; a faixa não derruba a página.
