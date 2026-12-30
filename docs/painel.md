@@ -41,6 +41,9 @@ Os outros cadastros estão no menu (botão no alto, à esquerda). Tema claro ou 
 - **Aparência:** `src/app/(payload)/custom.css` troca variáveis e classes do Payload pelos tokens do Clube; marca, tela inicial e "Ver no site" ficam
   em `src/cms/admin`. Componente novo ou renomeado: registre no `payload.config.ts` (ou em `seeOnSite`, `src/cms/shared.ts`) e rode `npm run cms:gerar`.
   Não substitua as telas de lista e edição do Payload: quebram a cada atualização.
+- **Tamanho da interface:** a base é `html { font-size: 100% }` em `custom.css` (16px, ou o tamanho escolhido no navegador; o padrão do Payload é 13px,
+  12px em telas menores). Quase tudo é medido em `rem` e acompanha; o que o Payload fixa em px está listado logo abaixo dela. Nenhum texto fica abaixo
+  de 14px. Ao mudar a base, confira a barra de botões do item com a prévia aberta (1366px e 360px): é o ponto mais apertado.
 - **Pré-visualização:** `PREVIEWABLE` (`src/cms/preview.ts`) lista os cadastros. O painel abre `/previa?colecao=…&id=…`, que confere o login, liga o
   modo rascunho do Next e leva à página. Em cada visita, `src/lib/cms/preview.ts` exige o modo ligado **e** a sessão do painel; aí a leitura usa a
   última versão, sem cache. Rascunho incompleto recebe valores neutros (`BLANK`, em `src/lib/cms/index.ts`): campo novo obrigatório entra lá também.
